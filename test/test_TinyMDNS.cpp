@@ -1,0 +1,619 @@
+/**
+ * @file test_TinyMDNS.cpp
+ * @brief Integration tests for TinyMDNS using the Arduino Emulator.
+ * 
+ * Tests the core functionality of the TinyMDNS class using the real
+ * Arduino Emulator network stack, providing true integration testing without mocks.
+ *
+ * Tests cover:
+ * - Lifecycle (construction, begin, end)
+ * - Service registration and management
+ * - TXT record handling
+ * - Query result accessors
+ * - Network operations via the emulator
+ */
+
+#include <gtest/gtest.h>
+#include <Arduino.h>
+#include <WiFiUdp.h>
+#include <IPAddress.h>
+
+#define TINY_MDNS_MAX_PACKET 512
+#include "../src/TinyMDNS.h"
+
+// Test fixture
+class TinyMDNSTest : public ::testing::Test {
+ protected:
+  void SetUp() override {
+    // Initialize the emulator environment for each test
+    delay(10);  // Let the system settle
+  }
+
+  void TearDown() override {
+    // Cleanup after each test
+    delay(10);
+  }
+};
+
+// ========================================================================
+// Lifecycle Tests
+// ========================================================================
+
+TEST_F(TinyMDNSTest, ConstructorValidIP) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  EXPECT_FALSE(mdns.isRunning());
+}
+
+TEST_F(TinyMDNSTest, ConstructorInvalidIP) {
+  WiFiUDP udp;
+  IPAddress invalid_ip(0, 0, 0, 0);
+  TinyMDNS mdns(udp, invalid_ip);
+  EXPECT_FALSE(mdns.begin("test"));
+  EXPECT_FALSE(mdns.isRunning());
+}
+
+TEST_F(TinyMDNSTest, BeginSuccess) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  EXPECT_TRUE(mdns.begin("test-device"));
+  EXPECT_TRUE(mdns.isRunning());
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, BeginNullHostname) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  EXPECT_FALSE(mdns.begin(nullptr));
+  EXPECT_FALSE(mdns.isRunning());
+}
+
+TEST_F(TinyMDNSTest, BeginEmptyHostname) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  EXPECT_FALSE(mdns.begin(""));
+  EXPECT_FALSE(mdns.isRunning());
+}
+
+TEST_F(TinyMDNSTest, End) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  EXPECT_TRUE(mdns.begin("test-device"));
+  EXPECT_TRUE(mdns.isRunning());
+  mdns.end();
+  EXPECT_FALSE(mdns.isRunning());
+}
+
+TEST_F(TinyMDNSTest, EndBeforeBegin) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.end();  // Should not crash
+  EXPECT_FALSE(mdns.isRunning());
+}
+
+TEST_F(TinyMDNSTest, BeginWithCustomTTL) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  EXPECT_TRUE(mdns.begin("test-device", 300));
+  EXPECT_TRUE(mdns.isRunning());
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, BeginThenRestart) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  EXPECT_TRUE(mdns.begin("device1"));
+  EXPECT_TRUE(mdns.isRunning());
+  mdns.end();
+  EXPECT_FALSE(mdns.isRunning());
+  // Restart with different hostname
+  EXPECT_TRUE(mdns.begin("device2"));
+  EXPECT_TRUE(mdns.isRunning());
+  mdns.end();
+}
+
+// ========================================================================
+// Hostname and Instance Name Tests
+// ========================================================================
+
+TEST_F(TinyMDNSTest, SetHostname) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("original");
+  EXPECT_TRUE(mdns.setHostname("updated"));
+  EXPECT_TRUE(mdns.isRunning());
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, SetHostnameNull) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("original");
+  EXPECT_FALSE(mdns.setHostname(nullptr));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, SetHostnameEmpty) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("original");
+  EXPECT_FALSE(mdns.setHostname(""));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, SetHostnameMultipleTimes) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_TRUE(mdns.setHostname("device1"));
+  EXPECT_TRUE(mdns.setHostname("device2"));
+  EXPECT_TRUE(mdns.setHostname("device3"));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, SetInstanceName) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_TRUE(mdns.setInstanceName("My Device"));
+  EXPECT_TRUE(mdns.isRunning());
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, SetInstanceNameNull) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_FALSE(mdns.setInstanceName(nullptr));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, SetInstanceNameEmpty) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_FALSE(mdns.setInstanceName(""));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, SetInstanceNameMultipleTimes) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_TRUE(mdns.setInstanceName("Device 1"));
+  EXPECT_TRUE(mdns.setInstanceName("Device 2"));
+  EXPECT_TRUE(mdns.setInstanceName("Device 3"));
+  mdns.end();
+}
+
+// ========================================================================
+// Service Registration Tests
+// ========================================================================
+
+TEST_F(TinyMDNSTest, AddServiceBasic) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_TRUE(mdns.addService("http", "tcp", 80));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddServiceNullService) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_FALSE(mdns.addService(nullptr, "tcp", 80));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddServiceNullProto) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_FALSE(mdns.addService("http", nullptr, 80));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddServiceZeroPort) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_FALSE(mdns.addService("http", "tcp", 0));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddServiceWithInstanceName) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_TRUE(mdns.addService("My Server", "http", "tcp", 8080));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddServiceUpdateExisting) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_TRUE(mdns.addService("http", "tcp", 80));
+  EXPECT_TRUE(mdns.addService("http", "tcp", 8080));  // Update port
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddMultipleServices) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_TRUE(mdns.addService("http", "tcp", 80));
+  EXPECT_TRUE(mdns.addService("ssh", "tcp", 22));
+  EXPECT_TRUE(mdns.addService("telnet", "tcp", 23));
+  EXPECT_TRUE(mdns.addService("ftp", "tcp", 21));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddServiceUDP) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_TRUE(mdns.addService("dns", "udp", 53));
+  EXPECT_TRUE(mdns.addService("ntp", "udp", 123));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddServiceWithUnderscore) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  // Should strip underscore
+  EXPECT_TRUE(mdns.addService("_http", "_tcp", 80));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, RemoveService) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_TRUE(mdns.addService("http", "tcp", 80));
+  EXPECT_TRUE(mdns.removeService("http", "tcp"));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, RemoveServiceNotFound) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_FALSE(mdns.removeService("http", "tcp"));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, RemoveServiceWrongProto) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_TRUE(mdns.addService("http", "tcp", 80));
+  EXPECT_FALSE(mdns.removeService("http", "udp"));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, RemoveMultipleServices) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_TRUE(mdns.addService("http", "tcp", 80));
+  EXPECT_TRUE(mdns.addService("ssh", "tcp", 22));
+  EXPECT_TRUE(mdns.addService("ftp", "tcp", 21));
+  EXPECT_TRUE(mdns.removeService("http", "tcp"));
+  EXPECT_TRUE(mdns.removeService("ssh", "tcp"));
+  EXPECT_FALSE(mdns.removeService("http", "tcp"));  // Already removed
+  mdns.end();
+}
+
+// ========================================================================
+// TXT Record Tests
+// ========================================================================
+
+TEST_F(TinyMDNSTest, AddServiceTxt) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  mdns.addService("http", "tcp", 80);
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "path", "/web"));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddServiceTxtNullKey) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  mdns.addService("http", "tcp", 80);
+  EXPECT_FALSE(mdns.addServiceTxt("http", "tcp", nullptr, "value"));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddServiceTxtNullValue) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  mdns.addService("http", "tcp", 80);
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "empty", nullptr));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddServiceTxtServiceNotFound) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  EXPECT_FALSE(mdns.addServiceTxt("http", "tcp", "path", "/web"));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddServiceTxtUpdate) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  mdns.addService("http", "tcp", 80);
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "path", "/web"));
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "path", "/api"));  // Update
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddMultipleTxtRecords) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  mdns.addService("http", "tcp", 80);
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "path", "/web"));
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "version", "1.0"));
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "api", "rest"));
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "charset", "utf-8"));
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, AddTxtForMultipleServices) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  mdns.addService("http", "tcp", 80);
+  mdns.addService("ssh", "tcp", 22);
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "path", "/web"));
+  EXPECT_TRUE(mdns.addServiceTxt("ssh", "tcp", "version", "2.0"));
+  mdns.end();
+}
+
+// ========================================================================
+// Query Result Accessor Tests
+// ========================================================================
+
+TEST_F(TinyMDNSTest, HostnameInvalidIndex) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  String result = mdns.hostname(-1);
+  EXPECT_EQ(result.length(), 0);
+}
+
+TEST_F(TinyMDNSTest, InstanceNameInvalidIndex) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  String result = mdns.instanceName(999);
+  EXPECT_EQ(result.length(), 0);
+}
+
+TEST_F(TinyMDNSTest, IPInvalidIndex) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  IPAddress result = mdns.IP(0);
+  EXPECT_EQ((uint32_t)result, 0);
+}
+
+TEST_F(TinyMDNSTest, PortInvalidIndex) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  uint16_t result = mdns.port(100);
+  EXPECT_EQ(result, 0);
+}
+
+TEST_F(TinyMDNSTest, NumTxtInvalidIndex) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  int result = mdns.numTxt(-1);
+  EXPECT_EQ(result, 0);
+}
+
+TEST_F(TinyMDNSTest, TxtKeyInvalidIndex) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  String result = mdns.txtKey(0, 0);
+  EXPECT_EQ(result.length(), 0);
+}
+
+TEST_F(TinyMDNSTest, TxtValueInvalidIndex) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  String result = mdns.txtValue(999, 0);
+  EXPECT_EQ(result.length(), 0);
+}
+
+TEST_F(TinyMDNSTest, TxtNullKey) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  String result = mdns.txt(0, nullptr);
+  EXPECT_EQ(result.length(), 0);
+}
+
+// ========================================================================
+// Update Method Tests
+// ========================================================================
+
+TEST_F(TinyMDNSTest, UpdateNotRunning) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.update();  // Should not crash when not running
+}
+
+TEST_F(TinyMDNSTest, UpdateRunning) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  mdns.update();  // Should not crash
+  EXPECT_TRUE(mdns.isRunning());
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, UpdateMultipleTimes) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  mdns.begin("device");
+  mdns.addService("http", "tcp", 80);
+  
+  for (int i = 0; i < 10; i++) {
+    mdns.update();
+    delay(10);
+  }
+  
+  EXPECT_TRUE(mdns.isRunning());
+  mdns.end();
+}
+
+// ========================================================================
+// Complex Scenario Tests
+// ========================================================================
+
+TEST_F(TinyMDNSTest, ComplexScenarioWebServer) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  
+  // Setup web server
+  EXPECT_TRUE(mdns.begin("webserver"));
+  EXPECT_TRUE(mdns.addService("http", "tcp", 80));
+  EXPECT_TRUE(mdns.addService("https", "tcp", 443));
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "path", "/web"));
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "version", "1.0"));
+  EXPECT_TRUE(mdns.addServiceTxt("https", "tcp", "version", "1.0"));
+  
+  // Simulate network activity
+  for (int i = 0; i < 5; i++) {
+    mdns.update();
+    delay(10);
+  }
+  
+  EXPECT_TRUE(mdns.isRunning());
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, ComplexScenarioMultiService) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  
+  // Setup device with multiple services
+  EXPECT_TRUE(mdns.begin("multidevice"));
+  EXPECT_TRUE(mdns.setInstanceName("My Multi-Service Device"));
+  
+  // HTTP service
+  EXPECT_TRUE(mdns.addService("http", "tcp", 80));
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "path", "/web"));
+  
+  // SSH service
+  EXPECT_TRUE(mdns.addService("ssh", "tcp", 22));
+  EXPECT_TRUE(mdns.addServiceTxt("ssh", "tcp", "version", "2.0"));
+  
+  // MQTT service
+  EXPECT_TRUE(mdns.addService("mqtt", "tcp", 1883));
+  EXPECT_TRUE(mdns.addServiceTxt("mqtt", "tcp", "version", "3.1.1"));
+  
+  // Simulate network activity
+  for (int i = 0; i < 10; i++) {
+    mdns.update();
+    delay(5);
+  }
+  
+  EXPECT_TRUE(mdns.isRunning());
+  
+  // Modify services
+  EXPECT_TRUE(mdns.setHostname("updated-multidevice"));
+  EXPECT_TRUE(mdns.removeService("ssh", "tcp"));
+  
+  mdns.end();
+}
+
+TEST_F(TinyMDNSTest, ComplexScenarioServiceLifecycle) {
+  WiFiUDP udp;
+  IPAddress test_ip(192, 168, 1, 50);
+  TinyMDNS mdns(udp, test_ip);
+  
+  EXPECT_TRUE(mdns.begin("lifecycle-test"));
+  
+  // Add services over time
+  EXPECT_TRUE(mdns.addService("http", "tcp", 80));
+  mdns.update();
+  delay(10);
+  
+  EXPECT_TRUE(mdns.addService("ssh", "tcp", 22));
+  mdns.update();
+  delay(10);
+  
+  // Add TXT records
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "path", "/"));
+  mdns.update();
+  delay(10);
+  
+  // Update services
+  EXPECT_TRUE(mdns.addServiceTxt("http", "tcp", "path", "/api"));
+  mdns.update();
+  delay(10);
+  
+  // Remove service
+  EXPECT_TRUE(mdns.removeService("ssh", "tcp"));
+  mdns.update();
+  delay(10);
+  
+  mdns.end();
+  EXPECT_FALSE(mdns.isRunning());
+}
