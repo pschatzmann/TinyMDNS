@@ -1,0 +1,13 @@
+<map id="TinyMDNS.h" name="TinyMDNS.h">
+<area shape="rect" id="Node000001" title="Header&#45;only mDNS / DNS&#45;SD responder and resolver for Arduino." alt="" coords="211,5,312,33"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,81,89,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="224,36,101,78,99,73,222,31"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="112,81,208,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="246,33,192,74,189,69,241,34"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="232,81,291,109"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="264,32,264,67,259,64,260,35"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="316,81,386,109"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="279,31,326,71,321,71,277,36"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="410,81,473,109"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="294,31,399,75,394,75,293,36"/>
+</map>
