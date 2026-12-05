@@ -7,6 +7,16 @@ Header-only mDNS / DNS-SD responder and resolver for Arduino.
 - **Header-only**: Everything in `src/TinyMDNS.h`, no compilation required.
 - **CMake support**: Includes build system for the Arduino Emulator.
 
+## Why another mDNS library?
+
+At first glance, another mDNS library for Arduino might seem unnecessary. The ESP32 platform already provides a built-in mDNS implementation, so why introduce an additional library?
+
+The answer is __platform independence__.
+
+The existing mDNS implementations are typically tied to a specific networking stack or hardware platform. For example, the ESP32 provides its own mDNS implementation, but this functionality is not necessarily available on other Arduino platforms.
+
+This library takes a different approach: instead of relying on platform-specific mDNS implementations, it provides a portable implementation that can run across different Arduino environment
+
 ## Usage
 
 ```cpp
