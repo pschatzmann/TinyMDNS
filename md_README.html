@@ -101,6 +101,12 @@ $(document).ready(function(){initNavTree('md_README.html',''); initResizable(); 
 <li><b>CMake support</b>: Includes build system for the Arduino Emulator.</li>
 </ul>
 <h1><a class="anchor" id="autotoc_md1"></a>
+Why another mDNS library?</h1>
+<p>At first glance, another mDNS library for Arduino might seem unnecessary. The ESP32 platform already provides a built-in mDNS implementation, so why introduce an additional library?</p>
+<p>The answer is <b>platform independence</b>.</p>
+<p>The existing mDNS implementations are typically tied to a specific networking stack or hardware platform. For example, the ESP32 provides its own mDNS implementation, but this functionality is not necessarily available on other Arduino platforms.</p>
+<p>This library takes a different approach: instead of relying on platform-specific mDNS implementations, it provides a portable implementation that can run across different Arduino environment</p>
+<h1><a class="anchor" id="autotoc_md2"></a>
 Usage</h1>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;<a class="code" href="TinyMDNS_8h.html">TinyMDNS.h</a>&gt;</span></div>
 <div class="line"> </div>
@@ -118,12 +124,12 @@ Usage</h1>
 <div class="line">  mdns.update();  <span class="comment">// must be called regularly</span></div>
 <div class="line">}</div>
 <div class="ttc" id="aTinyMDNS_8h_html"><div class="ttname"><a href="TinyMDNS_8h.html">TinyMDNS.h</a></div><div class="ttdoc">Header-only mDNS / DNS-SD responder and resolver for Arduino.</div></div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md2"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md3"></a>
 Supported API</h1>
 <p><b>Server (responding):</b> <code>TinyMDNS(udp, ip)</code> (constructor), <code>begin(hostname, ttl)</code>, <code>end()</code>, <code>setHostname()</code>, <code>setInstanceName()</code>, <code>addService(svc, proto, port)</code>, <code>addService(instance, svc, proto, port)</code>, <code>addServiceTxt()</code>, <code>removeService()</code>, <code>update()</code>, <code>isRunning()</code>.</p>
 <p><b>Client (querying):</b> <code>queryService(svc, proto, timeout)</code>, <code>hostname(i)</code>, <code>IP(i)</code>, <code>port(i)</code>, <code>instanceName(i)</code>, <code>numTxt(i)</code>, <code>txtKey()</code>, <code>txtValue()</code>, <code>txt()</code>, <code>queryHost(host, timeout)</code>.</p>
 <p><b>Limitations:</b> no conflict probing, no IPv6, instance names must not contain dots.</p>
-<h1><a class="anchor" id="autotoc_md3"></a>
+<h1><a class="anchor" id="autotoc_md4"></a>
 CMake / Arduino Emulator</h1>
 <div class="fragment"><div class="line">cmake -S . -B build -DTINYMDNS_USE_ARDUINO_EMULATOR=ON -DTINYMDNS_BUILD_EXAMPLES=ON</div>
 <div class="line">cmake --build build</div>

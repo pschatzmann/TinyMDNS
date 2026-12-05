@@ -26,9 +26,10 @@ var NAVTREE =
 [
   [ "TinyMDNS", "index.html", [
     [ "TinyMDNS", "md_README.html", [
-      [ "Usage", "md_README.html#autotoc_md1", null ],
-      [ "Supported API", "md_README.html#autotoc_md2", null ],
-      [ "CMake / Arduino Emulator", "md_README.html#autotoc_md3", null ]
+      [ "Why another mDNS library?", "md_README.html#autotoc_md1", null ],
+      [ "Usage", "md_README.html#autotoc_md2", null ],
+      [ "Supported API", "md_README.html#autotoc_md3", null ],
+      [ "CMake / Arduino Emulator", "md_README.html#autotoc_md4", null ]
     ] ],
     [ "Notes", "note.html", null ],
     [ "Classes", "annotated.html", [

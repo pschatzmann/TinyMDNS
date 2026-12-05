@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['port_0',['port',['../structtinymdns_1_1TinyMDNS_1_1QueryResult.html#aa4e95292ce01d0959d630b63ad3098a2',1,'tinymdns::TinyMDNS::QueryResult::port'],['../classtinymdns_1_1TinyMDNS.html#a5fb7f6fe679483fe32d3e90ff480e3ce',1,'tinymdns::TinyMDNS::port()']]]
+  ['mdns_20library_0',['Why another mDNS library?',['../md_README.html#autotoc_md1',1,'']]]
 ];
