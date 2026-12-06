@@ -524,6 +524,12 @@ $(document).ready(function(){initNavTree('_2home_2runner_2work_2TinyMDNS_2TinyMD
 <div class="line">      uint16_t <a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a5fb7f6fe679483fe32d3e90ff480e3ce">port</a> = 0;</div>
 <div class="line">      <span class="keywordtype">int</span> n = receivePacket(from, <a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a5fb7f6fe679483fe32d3e90ff480e3ce">port</a>);</div>
 <div class="line">      <span class="keywordflow">if</span> (n &lt;= 0) <span class="keywordflow">break</span>;</div>
+<div class="line">      <span class="keywordflow">if</span> (n &gt;= 12 &amp;&amp; (rd16(_in + 2) &amp; 0x8000)) {</div>
+<div class="line">        <span class="comment">// a response: kept for the query of startQueryService() (also the announcement of a device</span></div>
+<div class="line">        <span class="comment">// that has just started), read by pollQueryService()</span></div>
+<div class="line">        <span class="keywordflow">if</span> (_queryType.length()) mergeRecords(_in, n, _queryRecs);</div>
+<div class="line">        <span class="keywordflow">continue</span>;</div>
+<div class="line">      }</div>
 <div class="line">      handleQuery(_in, n, from, <a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a5fb7f6fe679483fe32d3e90ff480e3ce">port</a>);</div>
 <div class="line">    }</div>
 <div class="line">    <span class="keywordflow">if</span> (_announcesLeft &gt; 0 &amp;&amp; (<span class="keywordtype">long</span>)(millis() - _nextAnnounce) &gt;= 0) {</div>
@@ -565,33 +571,68 @@ $(document).ready(function(){initNavTree('_2home_2runner_2work_2TinyMDNS_2TinyMD
 <div class="line"><span class="comment">   * @see hostname(), IP(), port(), instanceName(), numTxt(), txt(), queryHost()</span></div>
 <div class="line"><span class="comment">   */</span></div>
 <div class="line">  <span class="keywordtype">int</span> queryService(<span class="keyword">const</span> <span class="keywordtype">char</span>* service, <span class="keyword">const</span> <span class="keywordtype">char</span>* proto, uint32_t timeout = 3000) {</div>
+<div class="line">    <a id="a15" name="a15"></a><a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a19a7a8a663df2caebed82b204e5d6605">stopQueryService</a>();  <span class="comment">// the answers of this query only</span></div>
 <div class="line">    _results.clear();</div>
-<div class="line">    <span class="keywordflow">if</span> (_udp == <span class="keyword">nullptr</span>) <span class="keywordflow">return</span> 0;</div>
+<div class="line">    <span class="keywordflow">if</span> (!<a id="a16" name="a16"></a><a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a1048fa952fc0ac1bf8315f337cf35afd">startQueryService</a>(service, proto)) <span class="keywordflow">return</span> 0;</div>
+<div class="line">    <span class="keywordflow">return</span> <a id="a17" name="a17"></a><a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a8e0093864ab6105062fac634b679a5f0">pollQueryService</a>(timeout);</div>
+<div class="line">  }</div>
+<div class="line"><span class="comment"></span> </div>
+<div class="line"><span class="comment">  /**</span></div>
+<div class="line"><span class="comment">   * @brief Sends a query for the instances of a service without waiting for the answers.</span></div>
+<div class="line"><span class="comment">   *</span></div>
+<div class="line"><span class="comment">   * The non-blocking form of queryService(): call pollQueryService() from the loop to collect the</span></div>
+<div class="line"><span class="comment">   * answers as they arrive. Calling it again sends the query again and keeps the answers collected</span></div>
+<div class="line"><span class="comment">   * so far (a repeated query on a lossy network).</span></div>
+<div class="line"><span class="comment">   *</span></div>
+<div class="line"><span class="comment">   * @param[in] service Service name without underscore (e.g., &quot;http&quot;).</span></div>
+<div class="line"><span class="comment">   * @param[in] proto Protocol without underscore (e.g., &quot;tcp&quot;).</span></div>
+<div class="line"><span class="comment">   * @return true if the query was sent.</span></div>
+<div class="line"><span class="comment">   *</span></div>
+<div class="line"><span class="comment">   * @see pollQueryService(), stopQueryService(), queryService()</span></div>
+<div class="line"><span class="comment">   */</span></div>
+<div class="line">  <span class="keywordtype">bool</span> <a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a1048fa952fc0ac1bf8315f337cf35afd">startQueryService</a>(<span class="keyword">const</span> <span class="keywordtype">char</span>* service, <span class="keyword">const</span> <span class="keywordtype">char</span>* proto) {</div>
+<div class="line">    <span class="keywordflow">if</span> (_udp == <span class="keyword">nullptr</span>) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line">    String st = svcType(stripUnderscore(service), stripUnderscore(proto));</div>
-<div class="line">    sendQuery(st.c_str(), TYPE_PTR);</div>
-<div class="line"> </div>
-<div class="line">    std::vector&lt;Rec&gt; recs;</div>
-<div class="line">    collect(timeout, recs);</div>
-<div class="line"> </div>
-<div class="line">    <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; p : recs) {</div>
-<div class="line">      <span class="keywordflow">if</span> (p.type != TYPE_PTR || !p.name.equalsIgnoreCase(st)) <span class="keywordflow">continue</span>;</div>
+<div class="line">    <span class="keywordflow">if</span> (!st.equalsIgnoreCase(_queryType)) {</div>
+<div class="line">      _queryType = st;</div>
+<div class="line">      _queryRecs.clear();</div>
+<div class="line">      _results.clear();</div>
+<div class="line">    }</div>
+<div class="line">    <span class="keywordflow">return</span> sendQuery(st.c_str(), TYPE_PTR);</div>
+<div class="line">  }</div>
+<div class="line"><span class="comment"></span> </div>
+<div class="line"><span class="comment">  /**</span></div>
+<div class="line"><span class="comment">   * @brief Collects the answers to startQueryService() that have arrived.</span></div>
+<div class="line"><span class="comment">   *</span></div>
+<div class="line"><span class="comment">   * Reads the packets waiting now (timeout 0) or for up to timeout ms, and rebuilds the results</span></div>
+<div class="line"><span class="comment">   * (hostname(), IP(), port(), ...). Incoming queries are answered meanwhile.</span></div>
+<div class="line"><span class="comment">   *</span></div>
+<div class="line"><span class="comment">   * @param[in] timeout Milliseconds to wait for packets; 0 reads only what is there.</span></div>
+<div class="line"><span class="comment">   * @return Number of instances found so far.</span></div>
+<div class="line"><span class="comment">   */</span></div>
+<div class="line">  <span class="keywordtype">int</span> <a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a8e0093864ab6105062fac634b679a5f0">pollQueryService</a>(uint32_t timeout = 0) {</div>
+<div class="line">    <span class="keywordflow">if</span> (_udp == <span class="keyword">nullptr</span> || _queryType.length() == 0) <span class="keywordflow">return</span> 0;</div>
+<div class="line">    collect(timeout, _queryRecs);</div>
+<div class="line">    _results.clear();</div>
+<div class="line">    <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; p : _queryRecs) {</div>
+<div class="line">      <span class="keywordflow">if</span> (p.type != TYPE_PTR || !p.name.equalsIgnoreCase(_queryType)) <span class="keywordflow">continue</span>;</div>
 <div class="line">      <span class="keywordflow">if</span> (findResult(p.target) &gt;= 0) <span class="keywordflow">continue</span>;</div>
 <div class="line">      QueryResult res;</div>
 <div class="line">      res.instance = p.target;</div>
-<div class="line">      <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; s : recs) {</div>
+<div class="line">      <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; s : _queryRecs) {</div>
 <div class="line">        <span class="keywordflow">if</span> (s.type == TYPE_SRV &amp;&amp; s.name.equalsIgnoreCase(p.target)) {</div>
 <div class="line">          res.port = s.port;</div>
 <div class="line">          res.hostname = s.target;</div>
 <div class="line">          <span class="keywordflow">break</span>;</div>
 <div class="line">        }</div>
 <div class="line">      }</div>
-<div class="line">      <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; t : recs) {</div>
+<div class="line">      <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; t : _queryRecs) {</div>
 <div class="line">        <span class="keywordflow">if</span> (t.type == TYPE_TXT &amp;&amp; t.name.equalsIgnoreCase(p.target)) {</div>
 <div class="line">          res.txt = t.txt;</div>
 <div class="line">          <span class="keywordflow">break</span>;</div>
 <div class="line">        }</div>
 <div class="line">      }</div>
-<div class="line">      <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; a : recs) {</div>
+<div class="line">      <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; a : _queryRecs) {</div>
 <div class="line">        <span class="keywordflow">if</span> (a.type == TYPE_A &amp;&amp; a.name.equalsIgnoreCase(res.hostname)) {</div>
 <div class="line">          res.ip = a.ip;</div>
 <div class="line">          <span class="keywordflow">break</span>;</div>
@@ -600,6 +641,12 @@ $(document).ready(function(){initNavTree('_2home_2runner_2work_2TinyMDNS_2TinyMD
 <div class="line">      _results.push_back(res);</div>
 <div class="line">    }</div>
 <div class="line">    <span class="keywordflow">return</span> (<span class="keywordtype">int</span>)_results.size();</div>
+<div class="line">  }</div>
+<div class="line"><span class="comment"></span> </div>
+<div class="line"><span class="comment">  /// Ends the query of startQueryService(): the next one starts with no answers</span></div>
+<div class="line"><span class="comment"></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a19a7a8a663df2caebed82b204e5d6605">stopQueryService</a>() {</div>
+<div class="line">    _queryType = <span class="stringliteral">&quot;&quot;</span>;</div>
+<div class="line">    _queryRecs.clear();</div>
 <div class="line">  }</div>
 <div class="line"><span class="comment"></span> </div>
 <div class="line"><span class="comment">  /**</span></div>
@@ -620,7 +667,7 @@ $(document).ready(function(){initNavTree('_2home_2runner_2work_2TinyMDNS_2TinyMD
 <div class="line"><span class="comment">   *</span></div>
 <div class="line"><span class="comment">   * @see queryService(), hostname()</span></div>
 <div class="line"><span class="comment">   */</span></div>
-<div class="line">  String <a id="a15" name="a15"></a><a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#ae6404f4833422891449e1c9681b7fb63">instanceName</a>(<span class="keywordtype">int</span> idx)<span class="keyword"> const </span>{ <span class="keywordflow">return</span> valid(idx) ? _results[idx].instance : String(); }</div>
+<div class="line">  String <a id="a18" name="a18"></a><a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#ae6404f4833422891449e1c9681b7fb63">instanceName</a>(<span class="keywordtype">int</span> idx)<span class="keyword"> const </span>{ <span class="keywordflow">return</span> valid(idx) ? _results[idx].instance : String(); }</div>
 <div class="line"><span class="comment"></span> </div>
 <div class="line"><span class="comment">  /**</span></div>
 <div class="line"><span class="comment">   * @brief Get the IPv4 address of a query result.</span></div>
@@ -630,7 +677,7 @@ $(document).ready(function(){initNavTree('_2home_2runner_2work_2TinyMDNS_2TinyMD
 <div class="line"><span class="comment">   *</span></div>
 <div class="line"><span class="comment">   * @see queryService(), hostname(), port()</span></div>
 <div class="line"><span class="comment">   */</span></div>
-<div class="line">  IPAddress <a id="a16" name="a16"></a><a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#adcea8149ffbe97c3e0c6512d6beb345e">IP</a>(<span class="keywordtype">int</span> idx)<span class="keyword"> const </span>{ <span class="keywordflow">return</span> valid(idx) ? _results[idx].ip : IPAddress(); }</div>
+<div class="line">  IPAddress <a id="a19" name="a19"></a><a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#adcea8149ffbe97c3e0c6512d6beb345e">IP</a>(<span class="keywordtype">int</span> idx)<span class="keyword"> const </span>{ <span class="keywordflow">return</span> valid(idx) ? _results[idx].ip : IPAddress(); }</div>
 <div class="line"><span class="comment"></span> </div>
 <div class="line"><span class="comment">  /**</span></div>
 <div class="line"><span class="comment">   * @brief Get the port number of a query result.</span></div>
@@ -650,7 +697,7 @@ $(document).ready(function(){initNavTree('_2home_2runner_2work_2TinyMDNS_2TinyMD
 <div class="line"><span class="comment">   *</span></div>
 <div class="line"><span class="comment">   * @see queryService(), txtKey(), txtValue(), txt()</span></div>
 <div class="line"><span class="comment">   */</span></div>
-<div class="line">  <span class="keywordtype">int</span> <a id="a17" name="a17"></a><a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a77a03a4c737cd8e0f2916afe882d8913">numTxt</a>(<span class="keywordtype">int</span> idx)<span class="keyword"> const </span>{ <span class="keywordflow">return</span> valid(idx) ? (int)_results[idx].txt.size() : 0; }</div>
+<div class="line">  <span class="keywordtype">int</span> <a id="a20" name="a20"></a><a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a77a03a4c737cd8e0f2916afe882d8913">numTxt</a>(<span class="keywordtype">int</span> idx)<span class="keyword"> const </span>{ <span class="keywordflow">return</span> valid(idx) ? (int)_results[idx].txt.size() : 0; }</div>
 <div class="line"><span class="comment"></span> </div>
 <div class="line"><span class="comment">  /**</span></div>
 <div class="line"><span class="comment">   * @brief Get the key of a TXT record from a query result.</span></div>
@@ -661,7 +708,7 @@ $(document).ready(function(){initNavTree('_2home_2runner_2work_2TinyMDNS_2TinyMD
 <div class="line"><span class="comment">   *</span></div>
 <div class="line"><span class="comment">   * @see queryService(), numTxt(), txtValue(), txt()</span></div>
 <div class="line"><span class="comment">   */</span></div>
-<div class="line">  String <a id="a18" name="a18"></a><a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a310ee16bea9c42378f1b8ad9bc86f1a9">txtKey</a>(<span class="keywordtype">int</span> idx, <span class="keywordtype">int</span> i)<span class="keyword"> const </span>{</div>
+<div class="line">  String <a id="a21" name="a21"></a><a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a310ee16bea9c42378f1b8ad9bc86f1a9">txtKey</a>(<span class="keywordtype">int</span> idx, <span class="keywordtype">int</span> i)<span class="keyword"> const </span>{</div>
 <div class="line">    <span class="keywordflow">return</span> (valid(idx) &amp;&amp; i &gt;= 0 &amp;&amp; (<span class="keywordtype">size_t</span>)i &lt; _results[idx].txt.size()) ? _results[idx].txt[i].key : String();</div>
 <div class="line">  }</div>
 <div class="line"><span class="comment"></span> </div>
@@ -674,7 +721,7 @@ $(document).ready(function(){initNavTree('_2home_2runner_2work_2TinyMDNS_2TinyMD
 <div class="line"><span class="comment">   *</span></div>
 <div class="line"><span class="comment">   * @see queryService(), numTxt(), txtKey(), txt()</span></div>
 <div class="line"><span class="comment">   */</span></div>
-<div class="line">  String <a id="a19" name="a19"></a><a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a0ad537bd3f5185599d47abf6e7e03d6a">txtValue</a>(<span class="keywordtype">int</span> idx, <span class="keywordtype">int</span> i)<span class="keyword"> const </span>{</div>
+<div class="line">  String <a id="a22" name="a22"></a><a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a0ad537bd3f5185599d47abf6e7e03d6a">txtValue</a>(<span class="keywordtype">int</span> idx, <span class="keywordtype">int</span> i)<span class="keyword"> const </span>{</div>
 <div class="line">    <span class="keywordflow">return</span> (valid(idx) &amp;&amp; i &gt;= 0 &amp;&amp; (<span class="keywordtype">size_t</span>)i &lt; _results[idx].txt.size()) ? _results[idx].txt[i].value : String();</div>
 <div class="line">  }</div>
 <div class="line"><span class="comment"></span> </div>
@@ -1133,19 +1180,62 @@ $(document).ready(function(){initNavTree('_2home_2runner_2work_2TinyMDNS_2TinyMD
 <div class="line">    }</div>
 <div class="line">  }</div>
 <div class="line"> </div>
+<div class="line">  <span class="comment">// Adds the records of a response to recs; a record that is there already (same name and type,</span></div>
+<div class="line">  <span class="comment">// for PTR the same target) is replaced, so repeated answers do not make the list grow</span></div>
+<div class="line">  <span class="comment">// Adds the records of a response; a record replaces the one of the same name and type. Our own</span></div>
+<div class="line">  <span class="comment">// records (heard back from the multicast group) do not replace a record of another device: when two</span></div>
+<div class="line">  <span class="comment">// devices use the same name, the query results keep the other device&#39;s address, port and TXT.</span></div>
+<div class="line">  <span class="keywordtype">void</span> mergeRecords(<span class="keyword">const</span> uint8_t* m, <span class="keywordtype">size_t</span> len, std::vector&lt;Rec&gt;&amp; recs)<span class="keyword"> const </span>{</div>
+<div class="line">    std::vector&lt;Rec&gt; fresh;</div>
+<div class="line">    parseRecords(m, len, fresh);</div>
+<div class="line">    <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; r : fresh) {</div>
+<div class="line">      <span class="keywordtype">bool</span> found = <span class="keyword">false</span>;</div>
+<div class="line">      <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; old : recs) {</div>
+<div class="line">        <span class="keywordflow">if</span> (old.type == r.type &amp;&amp; old.name.equalsIgnoreCase(r.name) &amp;&amp;</div>
+<div class="line">            (r.type != TYPE_PTR || old.target.equalsIgnoreCase(r.target))) {</div>
+<div class="line">          <span class="keywordflow">if</span> (!isOwnRecord(r)) old = r;</div>
+<div class="line">          found = <span class="keyword">true</span>;</div>
+<div class="line">          <span class="keywordflow">break</span>;</div>
+<div class="line">        }</div>
+<div class="line">      }</div>
+<div class="line">      <span class="keywordflow">if</span> (!found) recs.push_back(r);</div>
+<div class="line">    }</div>
+<div class="line">  }</div>
+<div class="line"> </div>
+<div class="line">  <span class="comment">// True when r is one of the records this responder sends (the same name and data)</span></div>
+<div class="line">  <span class="keywordtype">bool</span> isOwnRecord(<span class="keyword">const</span> Rec&amp; r)<span class="keyword"> const </span>{</div>
+<div class="line">    <span class="keywordflow">if</span> (r.type == TYPE_A) <span class="keywordflow">return</span> r.name.equalsIgnoreCase(hostFQDN()) &amp;&amp; r.ip == _ip;</div>
+<div class="line">    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; s : _services) {</div>
+<div class="line">      <span class="keywordflow">if</span> (!r.name.equalsIgnoreCase(instFQDN(s))) <span class="keywordflow">continue</span>;</div>
+<div class="line">      <span class="keywordflow">if</span> (r.type == TYPE_SRV &amp;&amp; r.port == s.port &amp;&amp; r.target.equalsIgnoreCase(hostFQDN())) <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line">      <span class="keywordflow">if</span> (r.type == TYPE_TXT &amp;&amp; r.txt.size() == s.txt.size()) {</div>
+<div class="line">        <span class="keywordtype">bool</span> same = <span class="keyword">true</span>;</div>
+<div class="line">        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; s.txt.size() &amp;&amp; same; i++) {</div>
+<div class="line">          same = r.txt[i].key == s.txt[i].key &amp;&amp; r.txt[i].value == s.txt[i].value;</div>
+<div class="line">        }</div>
+<div class="line">        <span class="keywordflow">if</span> (same) <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line">      }</div>
+<div class="line">    }</div>
+<div class="line">    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line">  }</div>
+<div class="line"> </div>
 <div class="line">  <span class="comment">// Receives packets for timeout ms; collects records of responses, answers queries</span></div>
+<div class="line">  <span class="comment">// timeout 0: only the packets that are there now (at most 8)</span></div>
 <div class="line">  <span class="keywordtype">void</span> collect(uint32_t timeout, std::vector&lt;Rec&gt;&amp; recs) {</div>
 <div class="line">    <span class="keywordtype">unsigned</span> <span class="keywordtype">long</span> start = millis();</div>
-<div class="line">    <span class="keywordflow">while</span> ((uint32_t)(millis() - start) &lt; timeout) {</div>
+<div class="line">    <span class="keywordtype">int</span> quick = 0;</div>
+<div class="line">    <span class="keywordflow">while</span> (timeout == 0 ? quick++ &lt; 8 : (uint32_t)(millis() - start) &lt; timeout) {</div>
 <div class="line">      IPAddress from;</div>
 <div class="line">      uint16_t <a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a5fb7f6fe679483fe32d3e90ff480e3ce">port</a> = 0;</div>
 <div class="line">      <span class="keywordtype">int</span> n = receivePacket(from, <a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a5fb7f6fe679483fe32d3e90ff480e3ce">port</a>);</div>
 <div class="line">      <span class="keywordflow">if</span> (n &gt;= 12) {</div>
 <div class="line">        <span class="keywordflow">if</span> (rd16(_in + 2) &amp; 0x8000) {</div>
-<div class="line">          parseRecords(_in, n, recs);</div>
+<div class="line">          mergeRecords(_in, n, recs);</div>
 <div class="line">        } <span class="keywordflow">else</span> {</div>
 <div class="line">          handleQuery(_in, n, from, <a class="code hl_function" href="classtinymdns_1_1TinyMDNS.html#a5fb7f6fe679483fe32d3e90ff480e3ce">port</a>);</div>
 <div class="line">        }</div>
+<div class="line">      } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (timeout == 0) {</div>
+<div class="line">        <span class="keywordflow">break</span>;</div>
 <div class="line">      } <span class="keywordflow">else</span> {</div>
 <div class="line">        delay(1);</div>
 <div class="line">      }</div>
@@ -1163,6 +1253,8 @@ $(document).ready(function(){initNavTree('_2home_2runner_2work_2TinyMDNS_2TinyMD
 <div class="line">  uint32_t _ttl = 120;</div>
 <div class="line">  std::vector&lt;Service&gt; _services;</div>
 <div class="line">  std::vector&lt;QueryResult&gt; _results;</div>
+<div class="line">  String _queryType;            <span class="comment">// the service of startQueryService(), &quot;&quot; when none runs</span></div>
+<div class="line">  std::vector&lt;Rec&gt; _queryRecs;  <span class="comment">// the records collected for it</span></div>
 <div class="line">  <span class="keywordtype">int</span> _announcesLeft = 0;</div>
 <div class="line">  <span class="keywordtype">unsigned</span> <span class="keywordtype">long</span> _nextAnnounce = 0;</div>
 <div class="line">  uint8_t _in[TINY_MDNS_MAX_PACKET];</div>
@@ -1172,21 +1264,24 @@ $(document).ready(function(){initNavTree('_2home_2runner_2work_2TinyMDNS_2TinyMD
 <div class="line">}  <span class="comment">// namespace tinymdns</span></div>
 <div class="line"> </div>
 <div class="line"><span class="comment">// For convenience, make TinyMDNS available in global namespace</span></div>
-<div class="line"><span class="keyword">using </span><a id="_a20" name="_a20"></a><a class="code hl_class" href="classtinymdns_1_1TinyMDNS.html">tinymdns::TinyMDNS</a>;</div>
+<div class="line"><span class="keyword">using </span><a id="_a23" name="_a23"></a><a class="code hl_class" href="classtinymdns_1_1TinyMDNS.html">tinymdns::TinyMDNS</a>;</div>
 <div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html">tinymdns::TinyMDNS</a></div><div class="ttdoc">mDNS service responder and resolver for Arduino networks.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00060">TinyMDNS.h:60</a></div></div>
-<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a0ad537bd3f5185599d47abf6e7e03d6a"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a0ad537bd3f5185599d47abf6e7e03d6a">tinymdns::TinyMDNS::txtValue</a></div><div class="ttdeci">String txtValue(int idx, int i) const</div><div class="ttdoc">Get the value of a TXT record from a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00568">TinyMDNS.h:568</a></div></div>
-<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a0da0c0cbcc79214ceb83ab4dc7efa867"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a0da0c0cbcc79214ceb83ab4dc7efa867">tinymdns::TinyMDNS::hostname</a></div><div class="ttdeci">String hostname(int idx) const</div><div class="ttdoc">Get the hostname of a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00504">TinyMDNS.h:504</a></div></div>
-<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a310ee16bea9c42378f1b8ad9bc86f1a9"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a310ee16bea9c42378f1b8ad9bc86f1a9">tinymdns::TinyMDNS::txtKey</a></div><div class="ttdeci">String txtKey(int idx, int i) const</div><div class="ttdoc">Get the key of a TXT record from a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00555">TinyMDNS.h:555</a></div></div>
+<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a0ad537bd3f5185599d47abf6e7e03d6a"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a0ad537bd3f5185599d47abf6e7e03d6a">tinymdns::TinyMDNS::txtValue</a></div><div class="ttdeci">String txtValue(int idx, int i) const</div><div class="ttdoc">Get the value of a TXT record from a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00615">TinyMDNS.h:615</a></div></div>
+<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a0da0c0cbcc79214ceb83ab4dc7efa867"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a0da0c0cbcc79214ceb83ab4dc7efa867">tinymdns::TinyMDNS::hostname</a></div><div class="ttdeci">String hostname(int idx) const</div><div class="ttdoc">Get the hostname of a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00551">TinyMDNS.h:551</a></div></div>
+<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a1048fa952fc0ac1bf8315f337cf35afd"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a1048fa952fc0ac1bf8315f337cf35afd">tinymdns::TinyMDNS::startQueryService</a></div><div class="ttdeci">bool startQueryService(const char *service, const char *proto)</div><div class="ttdoc">Sends a query for the instances of a service without waiting for the answers.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00484">TinyMDNS.h:484</a></div></div>
+<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a19a7a8a663df2caebed82b204e5d6605"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a19a7a8a663df2caebed82b204e5d6605">tinymdns::TinyMDNS::stopQueryService</a></div><div class="ttdeci">void stopQueryService()</div><div class="ttdoc">Ends the query of startQueryService(): the next one starts with no answers.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00538">TinyMDNS.h:538</a></div></div>
+<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a310ee16bea9c42378f1b8ad9bc86f1a9"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a310ee16bea9c42378f1b8ad9bc86f1a9">tinymdns::TinyMDNS::txtKey</a></div><div class="ttdeci">String txtKey(int idx, int i) const</div><div class="ttdoc">Get the key of a TXT record from a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00602">TinyMDNS.h:602</a></div></div>
 <div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a372e67a5ac91d6a166e4fcaa48b9f9de"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a372e67a5ac91d6a166e4fcaa48b9f9de">tinymdns::TinyMDNS::end</a></div><div class="ttdeci">void end()</div><div class="ttdoc">Stop the mDNS responder.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00164">TinyMDNS.h:164</a></div></div>
 <div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a3a04506d3bdfdf8ed73c43e5dc2e7de8"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8">tinymdns::TinyMDNS::begin</a></div><div class="ttdeci">bool begin(const char *hostname, uint32_t ttl=120)</div><div class="ttdoc">Start the mDNS responder with the given hostname.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00134">TinyMDNS.h:134</a></div></div>
-<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a5fb7f6fe679483fe32d3e90ff480e3ce"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a5fb7f6fe679483fe32d3e90ff480e3ce">tinymdns::TinyMDNS::port</a></div><div class="ttdeci">uint16_t port(int idx) const</div><div class="ttdoc">Get the port number of a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00534">TinyMDNS.h:534</a></div></div>
-<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a77a03a4c737cd8e0f2916afe882d8913"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a77a03a4c737cd8e0f2916afe882d8913">tinymdns::TinyMDNS::numTxt</a></div><div class="ttdeci">int numTxt(int idx) const</div><div class="ttdoc">Get the number of TXT records for a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00544">TinyMDNS.h:544</a></div></div>
+<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a5fb7f6fe679483fe32d3e90ff480e3ce"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a5fb7f6fe679483fe32d3e90ff480e3ce">tinymdns::TinyMDNS::port</a></div><div class="ttdeci">uint16_t port(int idx) const</div><div class="ttdoc">Get the port number of a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00581">TinyMDNS.h:581</a></div></div>
+<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a77a03a4c737cd8e0f2916afe882d8913"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a77a03a4c737cd8e0f2916afe882d8913">tinymdns::TinyMDNS::numTxt</a></div><div class="ttdeci">int numTxt(int idx) const</div><div class="ttdoc">Get the number of TXT records for a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00591">TinyMDNS.h:591</a></div></div>
 <div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a7d3e4db3ba3dbf899a1d5aad6862a0c9"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a7d3e4db3ba3dbf899a1d5aad6862a0c9">tinymdns::TinyMDNS::setInstanceName</a></div><div class="ttdeci">bool setInstanceName(const char *name)</div><div class="ttdoc">Set a custom instance name for the device.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00225">TinyMDNS.h:225</a></div></div>
+<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_a8e0093864ab6105062fac634b679a5f0"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#a8e0093864ab6105062fac634b679a5f0">tinymdns::TinyMDNS::pollQueryService</a></div><div class="ttdeci">int pollQueryService(uint32_t timeout=0)</div><div class="ttdoc">Collects the answers to startQueryService() that have arrived.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00504">TinyMDNS.h:504</a></div></div>
 <div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_ac4745ce09c312a37732521857c951aee"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#ac4745ce09c312a37732521857c951aee">tinymdns::TinyMDNS::isRunning</a></div><div class="ttdeci">bool isRunning() const</div><div class="ttdoc">Check if the responder is currently active.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00181">TinyMDNS.h:181</a></div></div>
 <div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_ada2aed4f2886c319911748bbebf11de7"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#ada2aed4f2886c319911748bbebf11de7">tinymdns::TinyMDNS::setHostname</a></div><div class="ttdeci">bool setHostname(const char *hostname)</div><div class="ttdoc">Set a new hostname for this device.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00200">TinyMDNS.h:200</a></div></div>
-<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_adcea8149ffbe97c3e0c6512d6beb345e"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#adcea8149ffbe97c3e0c6512d6beb345e">tinymdns::TinyMDNS::IP</a></div><div class="ttdeci">IPAddress IP(int idx) const</div><div class="ttdoc">Get the IPv4 address of a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00524">TinyMDNS.h:524</a></div></div>
+<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_adcea8149ffbe97c3e0c6512d6beb345e"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#adcea8149ffbe97c3e0c6512d6beb345e">tinymdns::TinyMDNS::IP</a></div><div class="ttdeci">IPAddress IP(int idx) const</div><div class="ttdoc">Get the IPv4 address of a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00571">TinyMDNS.h:571</a></div></div>
 <div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_ae3fd0807d4501b086685731e11635529"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#ae3fd0807d4501b086685731e11635529">tinymdns::TinyMDNS::removeService</a></div><div class="ttdeci">bool removeService(const char *service, const char *proto)</div><div class="ttdoc">Remove a previously registered service.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00370">TinyMDNS.h:370</a></div></div>
-<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_ae6404f4833422891449e1c9681b7fb63"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#ae6404f4833422891449e1c9681b7fb63">tinymdns::TinyMDNS::instanceName</a></div><div class="ttdeci">String instanceName(int idx) const</div><div class="ttdoc">Get the instance name of a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00514">TinyMDNS.h:514</a></div></div>
+<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html_ae6404f4833422891449e1c9681b7fb63"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html#ae6404f4833422891449e1c9681b7fb63">tinymdns::TinyMDNS::instanceName</a></div><div class="ttdeci">String instanceName(int idx) const</div><div class="ttdoc">Get the instance name of a query result.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00561">TinyMDNS.h:561</a></div></div>
 <div class="ttc" id="astructtinymdns_1_1TinyMDNS_1_1QueryResult_html_a3649f63f4a85e0942704711601f590e4"><div class="ttname"><a href="structtinymdns_1_1TinyMDNS_1_1QueryResult.html#a3649f63f4a85e0942704711601f590e4">tinymdns::TinyMDNS::QueryResult::hostname</a></div><div class="ttdeci">String hostname</div><div class="ttdoc">Hostname (e.g., &quot;printer&quot;)</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00080">TinyMDNS.h:80</a></div></div>
 <div class="ttc" id="astructtinymdns_1_1TinyMDNS_1_1QueryResult_html_a6bc56b77e0d4aec0b20d85cb4ceedc17"><div class="ttname"><a href="structtinymdns_1_1TinyMDNS_1_1QueryResult.html#a6bc56b77e0d4aec0b20d85cb4ceedc17">tinymdns::TinyMDNS::QueryResult::txt</a></div><div class="ttdeci">std::vector&lt; TxtEntry &gt; txt</div><div class="ttdoc">TXT records.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00083">TinyMDNS.h:83</a></div></div>
 <div class="ttc" id="astructtinymdns_1_1TinyMDNS_1_1QueryResult_html_a8553afddfbd831c17ca4f0b215b6f5aa"><div class="ttname"><a href="structtinymdns_1_1TinyMDNS_1_1QueryResult.html#a8553afddfbd831c17ca4f0b215b6f5aa">tinymdns::TinyMDNS::QueryResult::instance</a></div><div class="ttdeci">String instance</div><div class="ttdoc">Instance name (e.g., &quot;My Printer&quot;)</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00079">TinyMDNS.h:79</a></div></div>

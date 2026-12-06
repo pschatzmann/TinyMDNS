@@ -9,10 +9,13 @@ var classtinymdns_1_1TinyMDNS =
     [ "IP", "classtinymdns_1_1TinyMDNS.html#adcea8149ffbe97c3e0c6512d6beb345e", null ],
     [ "isRunning", "classtinymdns_1_1TinyMDNS.html#ac4745ce09c312a37732521857c951aee", null ],
     [ "numTxt", "classtinymdns_1_1TinyMDNS.html#a77a03a4c737cd8e0f2916afe882d8913", null ],
+    [ "pollQueryService", "classtinymdns_1_1TinyMDNS.html#a8e0093864ab6105062fac634b679a5f0", null ],
     [ "port", "classtinymdns_1_1TinyMDNS.html#a5fb7f6fe679483fe32d3e90ff480e3ce", null ],
     [ "removeService", "classtinymdns_1_1TinyMDNS.html#ae3fd0807d4501b086685731e11635529", null ],
     [ "setHostname", "classtinymdns_1_1TinyMDNS.html#ada2aed4f2886c319911748bbebf11de7", null ],
     [ "setInstanceName", "classtinymdns_1_1TinyMDNS.html#a7d3e4db3ba3dbf899a1d5aad6862a0c9", null ],
+    [ "startQueryService", "classtinymdns_1_1TinyMDNS.html#a1048fa952fc0ac1bf8315f337cf35afd", null ],
+    [ "stopQueryService", "classtinymdns_1_1TinyMDNS.html#a19a7a8a663df2caebed82b204e5d6605", null ],
     [ "txtKey", "classtinymdns_1_1TinyMDNS.html#a310ee16bea9c42378f1b8ad9bc86f1a9", null ],
     [ "txtValue", "classtinymdns_1_1TinyMDNS.html#a0ad537bd3f5185599d47abf6e7e03d6a", null ]
 ];
