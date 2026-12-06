@@ -415,6 +415,12 @@ class TinyMDNS {
       uint16_t port = 0;
       int n = receivePacket(from, port);
       if (n <= 0) break;
+      if (n >= 12 && (rd16(_in + 2) & 0x8000)) {
+        // a response: kept for the query of startQueryService() (also the announcement of a device
+        // that has just started), read by pollQueryService()
+        if (_queryType.length()) mergeRecords(_in, n, _queryRecs);
+        continue;
+      }
       handleQuery(_in, n, from, port);
     }
     if (_announcesLeft > 0 && (long)(millis() - _nextAnnounce) >= 0) {
@@ -456,33 +462,68 @@ class TinyMDNS {
    * @see hostname(), IP(), port(), instanceName(), numTxt(), txt(), queryHost()
    */
   int queryService(const char* service, const char* proto, uint32_t timeout = 3000) {
+    stopQueryService();  // the answers of this query only
     _results.clear();
-    if (_udp == nullptr) return 0;
+    if (!startQueryService(service, proto)) return 0;
+    return pollQueryService(timeout);
+  }
+
+  /**
+   * @brief Sends a query for the instances of a service without waiting for the answers.
+   *
+   * The non-blocking form of queryService(): call pollQueryService() from the loop to collect the
+   * answers as they arrive. Calling it again sends the query again and keeps the answers collected
+   * so far (a repeated query on a lossy network).
+   *
+   * @param[in] service Service name without underscore (e.g., "http").
+   * @param[in] proto Protocol without underscore (e.g., "tcp").
+   * @return true if the query was sent.
+   *
+   * @see pollQueryService(), stopQueryService(), queryService()
+   */
+  bool startQueryService(const char* service, const char* proto) {
+    if (_udp == nullptr) return false;
     String st = svcType(stripUnderscore(service), stripUnderscore(proto));
-    sendQuery(st.c_str(), TYPE_PTR);
+    if (!st.equalsIgnoreCase(_queryType)) {
+      _queryType = st;
+      _queryRecs.clear();
+      _results.clear();
+    }
+    return sendQuery(st.c_str(), TYPE_PTR);
+  }
 
-    std::vector<Rec> recs;
-    collect(timeout, recs);
-
-    for (auto& p : recs) {
-      if (p.type != TYPE_PTR || !p.name.equalsIgnoreCase(st)) continue;
+  /**
+   * @brief Collects the answers to startQueryService() that have arrived.
+   *
+   * Reads the packets waiting now (timeout 0) or for up to timeout ms, and rebuilds the results
+   * (hostname(), IP(), port(), ...). Incoming queries are answered meanwhile.
+   *
+   * @param[in] timeout Milliseconds to wait for packets; 0 reads only what is there.
+   * @return Number of instances found so far.
+   */
+  int pollQueryService(uint32_t timeout = 0) {
+    if (_udp == nullptr || _queryType.length() == 0) return 0;
+    collect(timeout, _queryRecs);
+    _results.clear();
+    for (auto& p : _queryRecs) {
+      if (p.type != TYPE_PTR || !p.name.equalsIgnoreCase(_queryType)) continue;
       if (findResult(p.target) >= 0) continue;
       QueryResult res;
       res.instance = p.target;
-      for (auto& s : recs) {
+      for (auto& s : _queryRecs) {
         if (s.type == TYPE_SRV && s.name.equalsIgnoreCase(p.target)) {
           res.port = s.port;
           res.hostname = s.target;
           break;
         }
       }
-      for (auto& t : recs) {
+      for (auto& t : _queryRecs) {
         if (t.type == TYPE_TXT && t.name.equalsIgnoreCase(p.target)) {
           res.txt = t.txt;
           break;
         }
       }
-      for (auto& a : recs) {
+      for (auto& a : _queryRecs) {
         if (a.type == TYPE_A && a.name.equalsIgnoreCase(res.hostname)) {
           res.ip = a.ip;
           break;
@@ -491,6 +532,12 @@ class TinyMDNS {
       _results.push_back(res);
     }
     return (int)_results.size();
+  }
+
+  /// Ends the query of startQueryService(): the next one starts with no answers
+  void stopQueryService() {
+    _queryType = "";
+    _queryRecs.clear();
   }
 
   /**
@@ -1024,19 +1071,62 @@ class TinyMDNS {
     }
   }
 
+  // Adds the records of a response to recs; a record that is there already (same name and type,
+  // for PTR the same target) is replaced, so repeated answers do not make the list grow
+  // Adds the records of a response; a record replaces the one of the same name and type. Our own
+  // records (heard back from the multicast group) do not replace a record of another device: when two
+  // devices use the same name, the query results keep the other device's address, port and TXT.
+  void mergeRecords(const uint8_t* m, size_t len, std::vector<Rec>& recs) const {
+    std::vector<Rec> fresh;
+    parseRecords(m, len, fresh);
+    for (auto& r : fresh) {
+      bool found = false;
+      for (auto& old : recs) {
+        if (old.type == r.type && old.name.equalsIgnoreCase(r.name) &&
+            (r.type != TYPE_PTR || old.target.equalsIgnoreCase(r.target))) {
+          if (!isOwnRecord(r)) old = r;
+          found = true;
+          break;
+        }
+      }
+      if (!found) recs.push_back(r);
+    }
+  }
+
+  // True when r is one of the records this responder sends (the same name and data)
+  bool isOwnRecord(const Rec& r) const {
+    if (r.type == TYPE_A) return r.name.equalsIgnoreCase(hostFQDN()) && r.ip == _ip;
+    for (const auto& s : _services) {
+      if (!r.name.equalsIgnoreCase(instFQDN(s))) continue;
+      if (r.type == TYPE_SRV && r.port == s.port && r.target.equalsIgnoreCase(hostFQDN())) return true;
+      if (r.type == TYPE_TXT && r.txt.size() == s.txt.size()) {
+        bool same = true;
+        for (size_t i = 0; i < s.txt.size() && same; i++) {
+          same = r.txt[i].key == s.txt[i].key && r.txt[i].value == s.txt[i].value;
+        }
+        if (same) return true;
+      }
+    }
+    return false;
+  }
+
   // Receives packets for timeout ms; collects records of responses, answers queries
+  // timeout 0: only the packets that are there now (at most 8)
   void collect(uint32_t timeout, std::vector<Rec>& recs) {
     unsigned long start = millis();
-    while ((uint32_t)(millis() - start) < timeout) {
+    int quick = 0;
+    while (timeout == 0 ? quick++ < 8 : (uint32_t)(millis() - start) < timeout) {
       IPAddress from;
       uint16_t port = 0;
       int n = receivePacket(from, port);
       if (n >= 12) {
         if (rd16(_in + 2) & 0x8000) {
-          parseRecords(_in, n, recs);
+          mergeRecords(_in, n, recs);
         } else {
           handleQuery(_in, n, from, port);
         }
+      } else if (timeout == 0) {
+        break;
       } else {
         delay(1);
       }
@@ -1054,6 +1144,8 @@ class TinyMDNS {
   uint32_t _ttl = 120;
   std::vector<Service> _services;
   std::vector<QueryResult> _results;
+  String _queryType;            // the service of startQueryService(), "" when none runs
+  std::vector<Rec> _queryRecs;  // the records collected for it
   int _announcesLeft = 0;
   unsigned long _nextAnnounce = 0;
   uint8_t _in[TINY_MDNS_MAX_PACKET];
