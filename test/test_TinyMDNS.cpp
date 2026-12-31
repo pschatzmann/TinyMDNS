@@ -181,6 +181,120 @@ TEST_F(TinyMDNSTest, SubtypeIsAnsweredAndAnnounced) {
   EXPECT_EQ(ask(ptrQuery("_universal._sub._ipp._tcp.local")).find(universal), std::string::npos);
 }
 
+/// Keeps all sent packets
+class PacketsUDP : public RecordingUDP {
+ public:
+  std::vector<std::string> packets;
+  int endPacket() override { packets.push_back(sent); return 1; }
+};
+
+/// True if the packet has a record with the name, type and ttl (names are not compressed)
+static bool hasRecord(const std::string& packet, const std::string& name, uint8_t type, uint32_t ttl) {
+  size_t pos = 12;
+  int count = (static_cast<uint8_t>(packet[6]) << 8) | static_cast<uint8_t>(packet[7]);
+  auto byte = [&](size_t i) { return static_cast<uint32_t>(static_cast<uint8_t>(packet.at(i))); };
+  for (int i = 0; i < count; i++) {
+    size_t start = pos;
+    while (byte(pos)) pos += byte(pos) + 1;
+    pos++;
+    uint32_t t = byte(pos + 4) << 24 | byte(pos + 5) << 16 | byte(pos + 6) << 8 | byte(pos + 7);
+    if (packet.substr(start, pos - start) == dnsName(name) && byte(pos + 1) == type && t == ttl) return true;
+    pos += 10 + (byte(pos + 8) << 8 | byte(pos + 9));
+  }
+  return false;
+}
+
+TEST_F(TinyMDNSTest, RemoveServiceSendsGoodbye) {
+  PacketsUDP udp;
+  TinyMDNS mdns(udp, IPAddress(192, 168, 1, 50));
+  mdns.addService("http", "tcp", 80);
+  mdns.addService("ipp", "tcp", 631);
+  mdns.addServiceSubtype("ipp", "tcp", "universal");
+  ASSERT_TRUE(mdns.begin("dev"));
+  mdns.update();
+  ASSERT_EQ(udp.packets.size(), 1u);
+  EXPECT_TRUE(hasRecord(udp.packets[0], "_ipp._tcp.local", 12, 4500));
+  udp.packets.clear();
+
+  EXPECT_TRUE(mdns.removeService("ipp", "tcp"));
+  ASSERT_EQ(udp.packets.size(), 1u);
+  const std::string& p = udp.packets[0];
+  EXPECT_TRUE(hasRecord(p, "_ipp._tcp.local", 12, 0));
+  EXPECT_TRUE(hasRecord(p, "_universal._sub._ipp._tcp.local", 12, 0));
+  EXPECT_TRUE(hasRecord(p, "dev._ipp._tcp.local", 33, 0));
+  EXPECT_TRUE(hasRecord(p, "dev._ipp._tcp.local", 16, 0));
+  // the other service and the address stay valid
+  EXPECT_FALSE(hasRecord(p, "_http._tcp.local", 12, 0));
+  EXPECT_FALSE(hasRecord(p, "dev.local", 1, 0));
+}
+
+TEST_F(TinyMDNSTest, EndSendsGoodbyeOnce) {
+  PacketsUDP udp;
+  TinyMDNS mdns(udp, IPAddress(192, 168, 1, 50));
+  mdns.addService("http", "tcp", 80);
+  mdns.end();
+  EXPECT_FALSE(mdns.removeService("ipp", "tcp"));
+  EXPECT_TRUE(udp.packets.empty());  // not running: nothing to say goodbye to
+
+  ASSERT_TRUE(mdns.begin("dev"));
+  mdns.end();
+  ASSERT_EQ(udp.packets.size(), 2u);
+  EXPECT_TRUE(hasRecord(udp.packets[0], "_http._tcp.local", 12, 0));
+  EXPECT_TRUE(hasRecord(udp.packets[1], "dev.local", 1, 0));
+  mdns.end();
+  EXPECT_EQ(udp.packets.size(), 2u);
+}
+
+TEST_F(TinyMDNSTest, RenameSendsGoodbye) {
+  PacketsUDP udp;
+  TinyMDNS mdns(udp, IPAddress(192, 168, 1, 50));
+  mdns.addService("http", "tcp", 80);
+  mdns.addService("Printer", "ipp", "tcp", 631);
+  ASSERT_TRUE(mdns.begin("old"));
+
+  mdns.setHostname("old");
+  EXPECT_TRUE(udp.packets.empty());  // no change
+  mdns.setHostname("new");
+  ASSERT_EQ(udp.packets.size(), 2u);  // Printer keeps its name
+  EXPECT_TRUE(hasRecord(udp.packets[0], "old._http._tcp.local", 33, 0));
+  EXPECT_TRUE(hasRecord(udp.packets[1], "old.local", 1, 0));
+
+  udp.packets.clear();
+  mdns.setInstanceName("Kitchen");
+  ASSERT_EQ(udp.packets.size(), 1u);
+  EXPECT_TRUE(hasRecord(udp.packets[0], "new._http._tcp.local", 33, 0));
+
+  udp.packets.clear();
+  mdns.addService("Printer", "ipp", "tcp", 632);
+  EXPECT_TRUE(udp.packets.empty());  // same name
+  mdns.addService("Printer 2", "ipp", "tcp", 632);
+  ASSERT_EQ(udp.packets.size(), 1u);
+  EXPECT_TRUE(hasRecord(udp.packets[0], "Printer._ipp._tcp.local", 33, 0));
+}
+
+TEST_F(TinyMDNSTest, ClientHandlesGoodbye) {
+  PacketsUDP serverUdp, clientUdp;
+  TinyMDNS server(serverUdp, IPAddress(192, 168, 1, 7));
+  TinyMDNS client(clientUdp, IPAddress(192, 168, 1, 50));
+  server.addService("http", "tcp", 80);
+  ASSERT_TRUE(server.begin("dev"));
+  ASSERT_TRUE(client.begin("client"));
+  ASSERT_TRUE(client.startQueryService("http", "tcp"));
+
+  server.update();
+  clientUdp.incoming = serverUdp.packets.back();
+  ASSERT_EQ(client.pollQueryService(), 1);
+  EXPECT_EQ(client.port(0), 80);
+
+  server.removeService("http", "tcp");
+  std::string goodbye = serverUdp.packets.back();
+  clientUdp.incoming = goodbye;
+  EXPECT_EQ(client.pollQueryService(), 0);
+  // a goodbye for an unknown service is not a result
+  clientUdp.incoming = goodbye;
+  EXPECT_EQ(client.pollQueryService(), 0);
+}
+
 TEST_F(TinyMDNSTest, SetIPIsAnnounced) {
   RecordingUDP udp;
   TinyMDNS mdns(udp);

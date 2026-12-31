@@ -192,6 +192,8 @@ class TinyMDNS {
    * @brief Stop the mDNS responder.
    * 
    * Stops listening for multicast DNS queries and clears all scheduled announcements.
+   * If running, a goodbye (records with TTL 0) is sent first, so that other devices
+   * discard the hostname and the services. The network must still be connected for this.
    * The responder can be restarted by calling begin() again.
    * 
    * @note Safe to call even if begin() was not called or failed.
@@ -200,6 +202,10 @@ class TinyMDNS {
    * @see begin()
    */
   void end() {
+    if (_running) {
+      for (size_t i = 0; i < _services.size(); i++) sendGoodbye(i);
+      sendHostGoodbye();
+    }
     if (_udp != nullptr) {
       _udp->stop();
       _udp = nullptr;
@@ -237,9 +243,11 @@ class TinyMDNS {
    */
   bool setHostname(const char* hostname) {
     if (hostname == nullptr || *hostname == 0) return false;
+    String name = stripLocal(hostname);
     // keep the instance name in sync if it was derived from the old hostname
-    if (_instanceName.equalsIgnoreCase(_hostname)) _instanceName = stripLocal(hostname);
-    _hostname = stripLocal(hostname);
+    if (_instanceName.equalsIgnoreCase(_hostname)) changeInstanceName(name);
+    if (_running && !name.equalsIgnoreCase(_hostname)) sendHostGoodbye();
+    _hostname = name;
     if (_running) scheduleAnnounce();
     return true;
   }
@@ -262,7 +270,7 @@ class TinyMDNS {
    */
   bool setInstanceName(const char* name) {
     if (name == nullptr || *name == 0) return false;
-    _instanceName = name;
+    changeInstanceName(name);
     if (_running) scheduleAnnounce();
     return true;
   }
@@ -330,7 +338,11 @@ class TinyMDNS {
     if (service == nullptr || proto == nullptr || port == 0) return false;
     Service* existing = findService(service, proto);
     if (existing != nullptr) {
-      existing->instance = instance ? instance : "";
+      String name(instance ? instance : "");
+      // the old instance name is not valid any more
+      if (_running && !instOf(*existing).equalsIgnoreCase(name.length() ? name : _instanceName))
+        sendGoodbye(existing - _services.data());
+      existing->instance = name;
       existing->port = port;
     } else {
       Service s;
@@ -434,8 +446,8 @@ class TinyMDNS {
    * @return true if the service was found and removed, false otherwise.
    * @retval false service not found
    *
-   * @note If running, an announcement is scheduled. The removal will be published
-   *       with a TTL of 0 to signal to other devices to discard the service.
+   * @note If running, a goodbye is sent immediately: the records of the service with a
+   *       TTL of 0, which tells other devices to discard it.
    *
    * @see addService()
    */
@@ -444,8 +456,8 @@ class TinyMDNS {
     String p = stripUnderscore(proto);
     for (auto it = _services.begin(); it != _services.end(); ++it) {
       if (it->service.equalsIgnoreCase(s) && it->proto.equalsIgnoreCase(p)) {
+        if (_running) sendGoodbye(it - _services.begin());
         _services.erase(it);
-        if (_running) scheduleAnnounce();
         return true;
       }
     }
@@ -767,6 +779,7 @@ class TinyMDNS {
   struct Rec {
     String name;
     uint16_t type = 0;
+    uint32_t ttl = 0;
     String target;
     uint16_t port = 0;
     IPAddress ip;
@@ -946,11 +959,13 @@ class TinyMDNS {
     }
   }
 
-  void writeRecord(Writer& w, const OutRec& r) const {
+  void writeRecord(Writer& w, const OutRec& r, bool goodbye) const {
+    const uint32_t ttl = goodbye ? 0 : _ttl;
+    const uint32_t ptrTtl = goodbye ? 0 : 4500;
     size_t lp = 0;
     if (r.kind == KIND_A) {
       IPAddress ip = localIP();
-      writeRR(w, hostFQDN(), TYPE_A, CLASS_IN | CACHE_FLUSH, _ttl, lp);
+      writeRR(w, hostFQDN(), TYPE_A, CLASS_IN | CACHE_FLUSH, ttl, lp);
       for (int i = 0; i < 4; i++) w.u8(ip[i]);
       patchLen(w, lp);
       return;
@@ -959,23 +974,23 @@ class TinyMDNS {
     const Service& s = _services[r.svc];
     switch (r.kind) {
       case KIND_PTR:
-        writeRR(w, svcType(s.service, s.proto), TYPE_PTR, CLASS_IN, 4500, lp);
+        writeRR(w, svcType(s.service, s.proto), TYPE_PTR, CLASS_IN, ptrTtl, lp);
         w.name(instFQDN(s).c_str());
         break;
       case KIND_SUBTYPE:
         if (r.sub >= s.subtypes.size()) return;
-        writeRR(w, subFQDN(s, r.sub), TYPE_PTR, CLASS_IN, 4500, lp);
+        writeRR(w, subFQDN(s, r.sub), TYPE_PTR, CLASS_IN, ptrTtl, lp);
         w.name(instFQDN(s).c_str());
         break;
       case KIND_SRV:
-        writeRR(w, instFQDN(s), TYPE_SRV, CLASS_IN | CACHE_FLUSH, _ttl, lp);
+        writeRR(w, instFQDN(s), TYPE_SRV, CLASS_IN | CACHE_FLUSH, ttl, lp);
         w.u16(0);  // priority
         w.u16(0);  // weight
         w.u16(s.port);
         w.name(hostFQDN().c_str());
         break;
       case KIND_TXT:
-        writeRR(w, instFQDN(s), TYPE_TXT, CLASS_IN | CACHE_FLUSH, _ttl, lp);
+        writeRR(w, instFQDN(s), TYPE_TXT, CLASS_IN | CACHE_FLUSH, ttl, lp);
         if (s.txt.empty()) {
           w.u8(0);
         } else {
@@ -993,7 +1008,8 @@ class TinyMDNS {
     patchLen(w, lp);
   }
 
-  bool sendResponse(uint16_t id, const std::vector<OutRec>& recs, IPAddress to, uint16_t port) {
+  bool sendResponse(uint16_t id, const std::vector<OutRec>& recs, IPAddress to, uint16_t port,
+                    bool goodbye = false) {
     if (recs.empty()) return false;
     Writer w(_out, sizeof(_out));
     w.u16(id);
@@ -1002,7 +1018,7 @@ class TinyMDNS {
     w.u16((uint16_t)recs.size());
     w.u16(0);
     w.u16(0);
-    for (auto& r : recs) writeRecord(w, r);
+    for (auto& r : recs) writeRecord(w, r, goodbye);
     if (w.overflow()) return false;
     return sendMessage(_out, w.pos, to, port);
   }
@@ -1017,6 +1033,33 @@ class TinyMDNS {
       for (size_t j = 0; j < _services[i].subtypes.size(); j++) pushUnique(v, KIND_SUBTYPE, i, j);
     }
     return v;
+  }
+
+  // Tells the other devices to discard a service (RFC 6762, section 10.1). One message for each
+  // service, so that it fits whenever the answer to a query for the service does.
+  void sendGoodbye(size_t svc) {
+    std::vector<OutRec> v;
+    pushUnique(v, KIND_PTR, svc);
+    for (size_t j = 0; j < _services[svc].subtypes.size(); j++) pushUnique(v, KIND_SUBTYPE, svc, j);
+    pushUnique(v, KIND_SRV, svc);
+    pushUnique(v, KIND_TXT, svc);
+    sendResponse(0, v, group(), MDNS_PORT, true);
+  }
+
+  // Tells the other devices to discard the address of the hostname
+  void sendHostGoodbye() {
+    std::vector<OutRec> v;
+    pushUnique(v, KIND_A, 0);
+    sendResponse(0, v, group(), MDNS_PORT, true);
+  }
+
+  // Changes the default instance name: goodbye for the services which were announced with the old one
+  void changeInstanceName(const String& name) {
+    if (_running && !name.equalsIgnoreCase(_instanceName)) {
+      for (size_t i = 0; i < _services.size(); i++)
+        if (_services[i].instance.length() == 0) sendGoodbye(i);
+    }
+    _instanceName = name;
   }
 
   void announce() {
@@ -1115,6 +1158,7 @@ class TinyMDNS {
       if (!readName(m, len, off, r.name)) return;
       if (off + 10 > len) return;
       r.type = rd16(m + off);
+      r.ttl = ((uint32_t)rd16(m + off + 4) << 16) | rd16(m + off + 6);
       uint16_t rdlen = rd16(m + off + 8);
       off += 10;
       if (off + rdlen > len) return;
@@ -1164,15 +1208,19 @@ class TinyMDNS {
     }
   }
 
-  // Adds the records of a response to recs; a record that is there already (same name and type,
-  // for PTR the same target) is replaced, so repeated answers do not make the list grow
   // Adds the records of a response; a record replaces the one of the same name and type. Our own
   // records (heard back from the multicast group) do not replace a record of another device: when two
   // devices use the same name, the query results keep the other device's address, port and TXT.
+  // A goodbye (TTL 0) removes the record with the same data.
   void mergeRecords(const uint8_t* m, size_t len, std::vector<Rec>& recs) const {
     std::vector<Rec> fresh;
     parseRecords(m, len, fresh);
     for (auto& r : fresh) {
+      if (r.ttl == 0) {
+        for (size_t i = recs.size(); i-- > 0;)
+          if (isSameRecord(recs[i], r)) recs.erase(recs.begin() + i);
+        continue;
+      }
       bool found = false;
       for (auto& old : recs) {
         if (old.type == r.type && old.name.equalsIgnoreCase(r.name) &&
@@ -1186,19 +1234,26 @@ class TinyMDNS {
     }
   }
 
+  static bool isSameTxt(const std::vector<TxtEntry>& a, const std::vector<TxtEntry>& b) {
+    if (a.size() != b.size()) return false;
+    for (size_t i = 0; i < a.size(); i++)
+      if (a[i].key != b[i].key || a[i].value != b[i].value) return false;
+    return true;
+  }
+
+  // True when both records have the same name, type and data
+  static bool isSameRecord(const Rec& a, const Rec& b) {
+    return a.type == b.type && a.name.equalsIgnoreCase(b.name) && a.target.equalsIgnoreCase(b.target) &&
+           a.port == b.port && a.ip == b.ip && isSameTxt(a.txt, b.txt);
+  }
+
   // True when r is one of the records this responder sends (the same name and data)
   bool isOwnRecord(const Rec& r) const {
     if (r.type == TYPE_A) return r.name.equalsIgnoreCase(hostFQDN()) && r.ip == _ip;
     for (const auto& s : _services) {
       if (!r.name.equalsIgnoreCase(instFQDN(s))) continue;
       if (r.type == TYPE_SRV && r.port == s.port && r.target.equalsIgnoreCase(hostFQDN())) return true;
-      if (r.type == TYPE_TXT && r.txt.size() == s.txt.size()) {
-        bool same = true;
-        for (size_t i = 0; i < s.txt.size() && same; i++) {
-          same = r.txt[i].key == s.txt[i].key && r.txt[i].value == s.txt[i].value;
-        }
-        if (same) return true;
-      }
+      if (r.type == TYPE_TXT && isSameTxt(r.txt, s.txt)) return true;
     }
     return false;
   }
