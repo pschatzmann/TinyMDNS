@@ -54,6 +54,148 @@ TEST_F(TinyMDNSTest, ConstructorInvalidIP) {
   EXPECT_FALSE(mdns.isRunning());
 }
 
+TEST_F(TinyMDNSTest, SetIPAfterConstructor) {
+  WiFiUDP udp;
+  TinyMDNS mdns(udp);
+  EXPECT_FALSE(mdns.begin("test"));  // no address yet
+  EXPECT_FALSE(mdns.isRunning());
+  EXPECT_FALSE(mdns.setIP(IPAddress(0, 0, 0, 0)));
+  EXPECT_FALSE(mdns.begin("test"));
+  EXPECT_TRUE(mdns.setIP(IPAddress(192, 168, 1, 100)));
+  EXPECT_TRUE(mdns.begin("test"));
+  EXPECT_TRUE(mdns.isRunning());
+}
+
+/// Records the packets which are sent
+class RecordingUDP : public WiFiUDP {
+ public:
+  std::string sent;
+  std::string incoming;  // the next packet to be received
+  size_t pos = 0;
+  uint8_t beginMulticast(IPAddress, uint16_t) override { return 1; }
+  void stop() override {}
+  int parsePacket() override {
+    pos = 0;
+    return static_cast<int>(incoming.size());
+  }
+  int available() override { return static_cast<int>(incoming.size() - pos); }
+  int read() override { return pos < incoming.size() ? static_cast<uint8_t>(incoming[pos++]) : -1; }
+  int read(unsigned char* data, size_t len) override {
+    size_t n = std::min(len, incoming.size() - pos);
+    memcpy(data, incoming.data() + pos, n);
+    incoming.clear();
+    pos = 0;
+    return static_cast<int>(n);
+  }
+  IPAddress remoteIP() override { return IPAddress(192, 168, 1, 7); }
+  uint16_t remotePort() override { return 5353; }
+  int beginPacket(IPAddress, uint16_t) override { sent.clear(); return 1; }
+  size_t write(const uint8_t* data, size_t len) override {
+    sent.append(reinterpret_cast<const char*>(data), len);
+    return len;
+  }
+  int endPacket() override { return 1; }
+};
+
+/// Encodes a name with the dns labels
+static std::string dnsName(const std::string& name) {
+  std::string out;
+  size_t start = 0;
+  while (start < name.size()) {
+    size_t end = std::min(name.find('.', start), name.size());
+    out += static_cast<char>(end - start);
+    out += name.substr(start, end - start);
+    start = end + 1;
+  }
+  return out + std::string(1, 0);
+}
+
+static std::string ptrQuery(const std::string& name, uint8_t type = 12) {
+  std::string q("\0\0\0\0\0\1\0\0\0\0\0\0", 12);
+  q += dnsName(name);
+  q += std::string(1, 0) + static_cast<char>(type) + std::string("\0\1", 2);
+  return q;
+}
+
+static bool contains(const std::string& data, const std::string& part) {
+  return data.find(part) != std::string::npos;
+}
+
+TEST_F(TinyMDNSTest, SubtypeInvalid) {
+  WiFiUDP udp;
+  TinyMDNS mdns(udp, IPAddress(192, 168, 1, 100));
+  EXPECT_FALSE(mdns.addServiceSubtype("ipp", "tcp", "universal"));  // no service
+  EXPECT_TRUE(mdns.addService("ipp", "tcp", 631));
+  EXPECT_FALSE(mdns.addServiceSubtype("ipp", "tcp", nullptr));
+  EXPECT_FALSE(mdns.addServiceSubtype("ipp", "tcp", ""));
+  EXPECT_FALSE(mdns.addServiceSubtype("ipp", "tcp", "_"));
+  EXPECT_FALSE(mdns.addServiceSubtype("ipp", "tcp", "a.b"));
+  EXPECT_FALSE(mdns.addServiceSubtype("ipp", "tcp", std::string(63, 'x').c_str()));
+  EXPECT_FALSE(mdns.addServiceSubtype("ipp", "udp", "universal"));
+  EXPECT_TRUE(mdns.addServiceSubtype("ipp", "tcp", std::string(62, 'x').c_str()));
+}
+
+TEST_F(TinyMDNSTest, SubtypeIsAnsweredAndAnnounced) {
+  const std::string universal = dnsName("_universal._sub._ipp._tcp.local");
+  const std::string print = dnsName("_print._sub._ipp._tcp.local");
+  const std::string regular = dnsName("_ipp._tcp.local");
+  // the PTR record: name, type, class, ttl, length, instance
+  const std::string instance = dnsName("test._ipp._tcp.local");
+  const std::string ptr = universal + std::string("\0\x0C\0\1\0\0\x11\x94\0", 9) +
+                          static_cast<char>(instance.size()) + instance;
+  RecordingUDP udp;
+  TinyMDNS mdns(udp, IPAddress(192, 168, 1, 100));
+  ASSERT_TRUE(mdns.begin("test"));
+  mdns.addService("ipp", "tcp", 631);
+  mdns.addServiceTxt("ipp", "tcp", "rp", "ipp/print");
+  EXPECT_TRUE(mdns.addServiceSubtype("ipp", "tcp", "universal"));
+  EXPECT_TRUE(mdns.addServiceSubtype("ipp", "tcp", "_Universal"));  // already there
+  EXPECT_TRUE(mdns.addServiceSubtype("_ipp", "_tcp", "print"));
+
+  mdns.update();  // announcement
+  EXPECT_EQ(udp.sent[7], 6);  // A, PTR, SRV, TXT and 2 subtypes
+  EXPECT_TRUE(contains(udp.sent, ptr));
+  EXPECT_TRUE(contains(udp.sent, print));
+
+  auto ask = [&](const std::string& query) {
+    udp.sent.clear();
+    udp.incoming = query;
+    mdns.update();
+    return udp.sent;
+  };
+  std::string answer = ask(ptrQuery("_UNIVERSAL._sub._ipp._tcp.local"));
+  EXPECT_EQ(answer.size() > 7 ? answer[7] : 0, 4);  // PTR, SRV, TXT, A
+  EXPECT_TRUE(contains(answer, ptr));
+  EXPECT_TRUE(contains(answer, "rp=ipp/print"));
+  EXPECT_TRUE(contains(answer, std::string("\xC0\xA8\x01\x64", 4)));
+  EXPECT_FALSE(contains(answer, print));
+  // the regular query does not contain the subtypes
+  answer = ask(ptrQuery("_ipp._tcp.local"));
+  EXPECT_TRUE(contains(answer, regular));
+  EXPECT_FALSE(contains(answer, universal));
+  // unknown subtype, wrong record type, removed service
+  EXPECT_EQ(ask(ptrQuery("_other._sub._ipp._tcp.local")), "");
+  EXPECT_EQ(ask(ptrQuery("_universal._sub._ipp._tcp.local", 16)), "");
+  EXPECT_TRUE(mdns.removeService("ipp", "tcp"));
+  mdns.update();
+  EXPECT_EQ(ask(ptrQuery("_universal._sub._ipp._tcp.local")).find(universal), std::string::npos);
+}
+
+TEST_F(TinyMDNSTest, SetIPIsAnnounced) {
+  RecordingUDP udp;
+  TinyMDNS mdns(udp);
+  mdns.setIP(IPAddress(192, 168, 1, 100));
+  ASSERT_TRUE(mdns.begin("test"));
+  mdns.update();
+  EXPECT_NE(udp.sent.find(std::string("\xC0\xA8\x01\x64", 4)), std::string::npos);
+  // a change is announced immediately, an invalid address is ignored
+  EXPECT_TRUE(mdns.setIP(IPAddress(10, 1, 2, 3)));
+  EXPECT_FALSE(mdns.setIP(IPAddress(0, 0, 0, 0)));
+  udp.sent.clear();
+  mdns.update();
+  EXPECT_NE(udp.sent.find(std::string("\x0A\x01\x02\x03", 4)), std::string::npos);
+}
+
 TEST_F(TinyMDNSTest, BeginSuccess) {
   WiFiUDP udp;
   IPAddress test_ip(192, 168, 1, 50);

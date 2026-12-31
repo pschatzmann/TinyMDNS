@@ -15,48 +15,23 @@ The answer is __platform independence__.
 
 The existing mDNS implementations are typically tied to a specific networking stack or hardware platform. For example, the ESP32 provides its own mDNS implementation, but this functionality is not necessarily available on other Arduino platforms.
 
-This library takes a different approach: instead of relying on platform-specific mDNS implementations, it provides a portable implementation that can run across different Arduino environment
+This library takes a different approach: instead of relying on platform-specific mDNS implementations, it provides a portable implementation that can run across different Arduino environments.
 
-## Usage
+## Documentation
 
-```cpp
-#include <TinyMDNS.h>
+- [Wiki](https://github.com/pschatzmann/TinyMDNS/wiki)
+  - [Server](https://github.com/pschatzmann/TinyMDNS/wiki/Server): announce your device and its services
+  - [Client](https://github.com/pschatzmann/TinyMDNS/wiki/Client): find services and resolve host names
+- [Class Documentation](https://pschatzmann.github.io/TinyMDNS/classtinymdns_1_1TinyMDNS.html)
+- [Example](examples/basic/basic.ino)
 
-// Create UDP and responder with injected UDP and IP
-WiFiUDP udp;
-TinyMDNS mdns(udp, IPAddress(192, 168, 1, 50));
+## Installation in Arduino
 
-void setup() {
-  mdns.begin("esp32");  // start with hostname, optional TTL
-  mdns.addService("http", "tcp", 80);
-  mdns.addServiceTxt("http", "tcp", "path", "/");
-}
-
-void loop() {
-  mdns.update();  // must be called regularly
-}
-```
-
-## Supported API
-
-**Server (responding):**
-`TinyMDNS(udp, ip)` (constructor), `begin(hostname, ttl)`, `end()`, `setHostname()`, `setInstanceName()`,
-`addService(svc, proto, port)`, `addService(instance, svc, proto, port)`,
-`addServiceTxt()`, `removeService()`, `update()`, `isRunning()`.
-
-**Client (querying):**
-`queryService(svc, proto, timeout)`, `hostname(i)`, `IP(i)`, `port(i)`,
-`instanceName(i)`, `numTxt(i)`, `txtKey()`, `txtValue()`, `txt()`, `queryHost(host, timeout)`.
-
-**Limitations:** no conflict probing, no IPv6, instance names must not contain dots.
-
-## CMake / Arduino Emulator
+You can download the library as zip and call Sketch -> Include Library -> Add .ZIP Library. Or you can git clone this project into the Arduino libraries folder, e.g. with
 
 ```sh
-cmake -S . -B build -DTINYMDNS_USE_ARDUINO_EMULATOR=ON -DTINYMDNS_BUILD_EXAMPLES=ON
-cmake --build build
+cd ~/Documents/Arduino/libraries
+git clone https://github.com/pschatzmann/TinyMDNS.git
 ```
 
-The `TinyMDNS` interface target exposes `src/` as include directory. The emulator is fetched with
-`FetchContent`; override `TINYMDNS_EMULATOR_GIT_REPOSITORY`, `TINYMDNS_EMULATOR_GIT_TAG` and
-`TINYMDNS_EMULATOR_TARGET` if needed. Link your own targets with `target_link_libraries(my_app PRIVATE TinyMDNS)`.
+I recommend to use git because you can easily update to the latest version just by executing the `git pull` command in the project folder.

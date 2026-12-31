@@ -7,7 +7,7 @@
  * A portable, dependency-free implementation that works with any Arduino UDP stack:
  * WiFiUDP, EthernetUDP, or the Arduino Emulator.
  *
- * Usage: inject UDP and IP address via constructor, then call begin() with hostname:
+ * Usage: inject UDP and IP address via constructor (or setIP()), then call begin() with hostname:
  * @code
  *   WiFiUDP udp;
  *   TinyMDNS mdns(udp, IPAddress(192, 168, 1, 50));
@@ -52,7 +52,7 @@ constexpr uint16_t CACHE_FLUSH = 0x8000;
  * @brief mDNS service responder and resolver for Arduino networks.
  *
  * Provides both server (responding to queries) and client (querying services) functionality.
- * Requires explicit UDP and IP address injection via constructor.
+ * Requires explicit UDP injection via constructor and the IP address via constructor or setIP().
  * 
  * @note Thread-safety: Not thread-safe. Call all methods from the same thread/context.
  * @note Memory: Uses stack-allocated buffers for DNS packets (configurable via TINY_MDNS_MAX_PACKET).
@@ -109,6 +109,44 @@ class TinyMDNS {
     }
   }
 
+  /**
+   * @brief Constructor without IP address: define it with setIP() before begin().
+   *
+   * Use this for global objects, when the address is only known after the
+   * network has been started (e.g. with DHCP).
+   *
+   * @param[in] udp Reference to a UDP object: see the other constructor.
+   *
+   * @code
+   *   WiFiUDP udp;
+   *   TinyMDNS mdns(udp);
+   *
+   *   void setup() {
+   *     // ... connect to the network
+   *     mdns.setIP(WiFi.localIP());
+   *     mdns.begin("esp32");
+   *   }
+   * @endcode
+   */
+  explicit TinyMDNS(UDP& udp) : TinyMDNS(udp, IPAddress(0, 0, 0, 0)) {}
+
+  /**
+   * @brief Define or change the IP address which is announced.
+   *
+   * If the responder is running, the new address is announced immediately. Call
+   * begin() again if the network interface was restarted: the services are kept.
+   *
+   * @param[in] ip Device IP address.
+   * @return false if ip is 0.0.0.0: the current address is not changed.
+   */
+  bool setIP(IPAddress ip) {
+    if ((uint32_t)ip == 0) return false;
+    if (ip == _ip) return true;
+    _ip = ip;
+    if (_running) scheduleAnnounce();
+    return true;
+  }
+
   // ---------------------------------------------------------------- lifecycle
 
   /**
@@ -122,7 +160,7 @@ class TinyMDNS {
    * @param[in] ttl Time-to-live for mDNS records in seconds. Default is 120.
    *
    * @return true if the responder was successfully started, false otherwise.
-   * @retval false UDP object is invalid (IP was 0.0.0.0 in constructor)
+   * @retval false no valid IP address was defined in the constructor or with setIP()
    * @retval false hostname is NULL or empty
    * @retval false UDP multicast binding failed (beginMulticast() returned false)
    *
@@ -349,6 +387,40 @@ class TinyMDNS {
     t.key = key;
     t.value = v;
     s->txt.push_back(t);
+    if (_running) scheduleAnnounce();
+    return true;
+  }
+
+  /**
+   * @brief Add a subtype to a registered service (RFC 6763, section 7.1).
+   *
+   * Clients can then find the service with the more specific name
+   * "_subtype._sub._service._proto.local", in addition to the regular one.
+   *
+   * @param[in] service Service name without underscore (e.g., "ipp").
+   * @param[in] proto Protocol without underscore (e.g., "tcp").
+   * @param[in] subtype Subtype without underscore (e.g., "universal").
+   *
+   * @return true if the subtype is registered, also if it existed already.
+   * @retval false service not found: call addService() first
+   * @retval false subtype is NULL, empty, contains a dot or is too long
+   *
+   * @code
+   *   mdns.addService("ipp", "tcp", 631);
+   *   mdns.addServiceSubtype("ipp", "tcp", "universal");  // needed for AirPrint
+   * @endcode
+   *
+   * @see addService(), removeService()
+   */
+  bool addServiceSubtype(const char* service, const char* proto, const char* subtype) {
+    Service* s = findService(service, proto);
+    if (s == nullptr) return false;
+    String sub = stripUnderscore(subtype);
+    // a label has max 63 characters including the underscore
+    if (sub.length() == 0 || sub.length() > 62 || sub.indexOf('.') >= 0) return false;
+    for (auto& existing : s->subtypes)
+      if (existing.equalsIgnoreCase(sub)) return true;
+    s->subtypes.push_back(sub);
     if (_running) scheduleAnnounce();
     return true;
   }
@@ -675,7 +747,7 @@ class TinyMDNS {
   }
 
  private:
-  enum Kind : uint8_t { KIND_A, KIND_PTR, KIND_SRV, KIND_TXT };
+  enum Kind : uint8_t { KIND_A, KIND_PTR, KIND_SRV, KIND_TXT, KIND_SUBTYPE };
 
   struct Service {
     String instance;  // empty = use instance name of the responder
@@ -683,11 +755,13 @@ class TinyMDNS {
     String proto;     // without underscore, e.g. "tcp"
     uint16_t port = 0;
     std::vector<TxtEntry> txt;
+    std::vector<String> subtypes;  // without underscore, e.g. "universal"
   };
 
   struct OutRec {
     uint8_t kind;
     size_t svc;
+    size_t sub;  // index of the subtype for KIND_SUBTYPE
   };
 
   struct Rec {
@@ -757,12 +831,13 @@ class TinyMDNS {
 
   static uint16_t rd16(const uint8_t* p) { return (uint16_t)((p[0] << 8) | p[1]); }
 
-  static void pushUnique(std::vector<OutRec>& v, uint8_t kind, size_t svc) {
+  static void pushUnique(std::vector<OutRec>& v, uint8_t kind, size_t svc, size_t sub = 0) {
     for (auto& x : v)
-      if (x.kind == kind && x.svc == svc) return;
+      if (x.kind == kind && x.svc == svc && x.sub == sub) return;
     OutRec r;
     r.kind = kind;
     r.svc = svc;
+    r.sub = sub;
     v.push_back(r);
   }
 
@@ -779,6 +854,11 @@ class TinyMDNS {
   String instOf(const Service& s) const { return s.instance.length() ? s.instance : _instanceName; }
 
   String instFQDN(const Service& s) const { return instOf(s) + "." + svcType(s.service, s.proto); }
+
+  // e.g. _universal._sub._ipp._tcp.local
+  String subFQDN(const Service& s, size_t sub) const {
+    return "_" + s.subtypes[sub] + "._sub." + svcType(s.service, s.proto);
+  }
 
   IPAddress localIP() const { return _ip; }
 
@@ -882,6 +962,11 @@ class TinyMDNS {
         writeRR(w, svcType(s.service, s.proto), TYPE_PTR, CLASS_IN, 4500, lp);
         w.name(instFQDN(s).c_str());
         break;
+      case KIND_SUBTYPE:
+        if (r.sub >= s.subtypes.size()) return;
+        writeRR(w, subFQDN(s, r.sub), TYPE_PTR, CLASS_IN, 4500, lp);
+        w.name(instFQDN(s).c_str());
+        break;
       case KIND_SRV:
         writeRR(w, instFQDN(s), TYPE_SRV, CLASS_IN | CACHE_FLUSH, _ttl, lp);
         w.u16(0);  // priority
@@ -929,6 +1014,7 @@ class TinyMDNS {
       pushUnique(v, KIND_PTR, i);
       pushUnique(v, KIND_SRV, i);
       pushUnique(v, KIND_TXT, i);
+      for (size_t j = 0; j < _services[i].subtypes.size(); j++) pushUnique(v, KIND_SUBTYPE, i, j);
     }
     return v;
   }
@@ -947,6 +1033,13 @@ class TinyMDNS {
       const Service& s = _services[i];
       if (qname.equalsIgnoreCase(svcType(s.service, s.proto)) && (any || qtype == TYPE_PTR)) {
         pushUnique(out, KIND_PTR, i);
+        pushUnique(out, KIND_SRV, i);
+        pushUnique(out, KIND_TXT, i);
+        if (hasLocalIP()) pushUnique(out, KIND_A, 0);
+      }
+      for (size_t j = 0; j < s.subtypes.size(); j++) {
+        if (!(any || qtype == TYPE_PTR) || !qname.equalsIgnoreCase(subFQDN(s, j))) continue;
+        pushUnique(out, KIND_SUBTYPE, i, j);
         pushUnique(out, KIND_SRV, i);
         pushUnique(out, KIND_TXT, i);
         if (hasLocalIP()) pushUnique(out, KIND_A, 0);
