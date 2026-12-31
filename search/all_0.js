@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['another_20mdns_20library_0',['Why another mDNS library?',['../md_README.html#autotoc_md1',1,'']]],
-  ['api_1',['Supported API',['../md_README.html#autotoc_md3',1,'']]],
-  ['arduino_20emulator_2',['CMake / Arduino Emulator',['../md_README.html#autotoc_md4',1,'']]]
+  ['addservicesubtype_0',['addServiceSubtype',['../classtinymdns_1_1TinyMDNS.html#ad26870a5b0924535939648d1054a3f68',1,'tinymdns::TinyMDNS']]],
+  ['another_20mdns_20library_1',['Why another mDNS library?',['../md_README.html#autotoc_md1',1,'']]],
+  ['arduino_2',['Installation in Arduino',['../md_README.html#autotoc_md3',1,'']]]
 ];

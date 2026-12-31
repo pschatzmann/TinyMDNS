@@ -167,7 +167,7 @@ Variables</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Header-only mDNS / DNS-SD responder and resolver for Arduino. </p>
 <p>A portable, dependency-free implementation that works with any Arduino UDP stack: WiFiUDP, EthernetUDP, or the Arduino Emulator.</p>
-<p>Usage: inject UDP and IP address via constructor, then call begin() with hostname: </p><div class="fragment"><div class="line">WiFiUDP udp;</div>
+<p>Usage: inject UDP and IP address via constructor (or setIP()), then call begin() with hostname: </p><div class="fragment"><div class="line">WiFiUDP udp;</div>
 <div class="line">TinyMDNS mdns(udp, IPAddress(192, 168, 1, 50));</div>
 <div class="line">mdns.begin(<span class="stringliteral">&quot;hostname&quot;</span>);</div>
 <div class="line">mdns.addService(<span class="stringliteral">&quot;http&quot;</span>, <span class="stringliteral">&quot;tcp&quot;</span>, 80);</div>

@@ -105,35 +105,24 @@ Why another mDNS library?</h1>
 <p>At first glance, another mDNS library for Arduino might seem unnecessary. The ESP32 platform already provides a built-in mDNS implementation, so why introduce an additional library?</p>
 <p>The answer is <b>platform independence</b>.</p>
 <p>The existing mDNS implementations are typically tied to a specific networking stack or hardware platform. For example, the ESP32 provides its own mDNS implementation, but this functionality is not necessarily available on other Arduino platforms.</p>
-<p>This library takes a different approach: instead of relying on platform-specific mDNS implementations, it provides a portable implementation that can run across different Arduino environment</p>
+<p>This library takes a different approach: instead of relying on platform-specific mDNS implementations, it provides a portable implementation that can run across different Arduino environments.</p>
 <h1><a class="anchor" id="autotoc_md2"></a>
-Usage</h1>
-<div class="fragment"><div class="line"><span class="preprocessor">#include &lt;<a class="code" href="TinyMDNS_8h.html">TinyMDNS.h</a>&gt;</span></div>
-<div class="line"> </div>
-<div class="line"><span class="comment">// Create UDP and responder with injected UDP and IP</span></div>
-<div class="line">WiFiUDP udp;</div>
-<div class="line">TinyMDNS mdns(udp, IPAddress(192, 168, 1, 50));</div>
-<div class="line"> </div>
-<div class="line"><span class="keywordtype">void</span> setup() {</div>
-<div class="line">  mdns.begin(<span class="stringliteral">&quot;esp32&quot;</span>);  <span class="comment">// start with hostname, optional TTL</span></div>
-<div class="line">  mdns.addService(<span class="stringliteral">&quot;http&quot;</span>, <span class="stringliteral">&quot;tcp&quot;</span>, 80);</div>
-<div class="line">  mdns.addServiceTxt(<span class="stringliteral">&quot;http&quot;</span>, <span class="stringliteral">&quot;tcp&quot;</span>, <span class="stringliteral">&quot;path&quot;</span>, <span class="stringliteral">&quot;/&quot;</span>);</div>
-<div class="line">}</div>
-<div class="line"> </div>
-<div class="line"><span class="keywordtype">void</span> loop() {</div>
-<div class="line">  mdns.update();  <span class="comment">// must be called regularly</span></div>
-<div class="line">}</div>
-<div class="ttc" id="aTinyMDNS_8h_html"><div class="ttname"><a href="TinyMDNS_8h.html">TinyMDNS.h</a></div><div class="ttdoc">Header-only mDNS / DNS-SD responder and resolver for Arduino.</div></div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md3"></a>
-Supported API</h1>
-<p><b>Server (responding):</b> <code>TinyMDNS(udp, ip)</code> (constructor), <code>begin(hostname, ttl)</code>, <code>end()</code>, <code>setHostname()</code>, <code>setInstanceName()</code>, <code>addService(svc, proto, port)</code>, <code>addService(instance, svc, proto, port)</code>, <code>addServiceTxt()</code>, <code>removeService()</code>, <code>update()</code>, <code>isRunning()</code>.</p>
-<p><b>Client (querying):</b> <code>queryService(svc, proto, timeout)</code>, <code>hostname(i)</code>, <code>IP(i)</code>, <code>port(i)</code>, <code>instanceName(i)</code>, <code>numTxt(i)</code>, <code>txtKey()</code>, <code>txtValue()</code>, <code>txt()</code>, <code>queryHost(host, timeout)</code>.</p>
-<p><b>Limitations:</b> no conflict probing, no IPv6, instance names must not contain dots.</p>
-<h1><a class="anchor" id="autotoc_md4"></a>
-CMake / Arduino Emulator</h1>
-<div class="fragment"><div class="line">cmake -S . -B build -DTINYMDNS_USE_ARDUINO_EMULATOR=ON -DTINYMDNS_BUILD_EXAMPLES=ON</div>
-<div class="line">cmake --build build</div>
-</div><!-- fragment --><p>The <code>TinyMDNS</code> interface target exposes <code>src/</code> as include directory. The emulator is fetched with <code>FetchContent</code>; override <code>TINYMDNS_EMULATOR_GIT_REPOSITORY</code>, <code>TINYMDNS_EMULATOR_GIT_TAG</code> and <code>TINYMDNS_EMULATOR_TARGET</code> if needed. Link your own targets with <code>target_link_libraries(my_app PRIVATE TinyMDNS)</code>. </p>
+Documentation</h1>
+<ul>
+<li><a href="https://github.com/pschatzmann/TinyMDNS/wiki">Wiki</a><ul>
+<li><a href="https://github.com/pschatzmann/TinyMDNS/wiki/Server">Server</a>: announce your device and its services</li>
+<li><a href="https://github.com/pschatzmann/TinyMDNS/wiki/Client">Client</a>: find services and resolve host names</li>
+</ul>
+</li>
+<li><a href="https://pschatzmann.github.io/TinyMDNS/classtinymdns_1_1TinyMDNS.html">Class Documentation</a></li>
+<li><a href="examples/basic/basic.ino">Example</a></li>
+</ul>
+<h1><a class="anchor" id="autotoc_md3"></a>
+Installation in Arduino</h1>
+<p>You can download the library as zip and call Sketch -&gt; Include Library -&gt; Add .ZIP Library. Or you can git clone this project into the Arduino libraries folder, e.g. with</p>
+<div class="fragment"><div class="line">cd ~/Documents/Arduino/libraries</div>
+<div class="line">git clone https://github.com/pschatzmann/TinyMDNS.git</div>
+</div><!-- fragment --><p>I recommend to use git because you can easily update to the latest version just by executing the <code>git pull</code> command in the project folder. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->
