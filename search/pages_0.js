@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['notes_0',['Notes',['../note.html',1,'']]]
+  ['tinymdns_0',['TinyMDNS',['../index.html',1,'']]]
 ];

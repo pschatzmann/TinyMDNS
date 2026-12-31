@@ -9,10 +9,6 @@
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
-<link href="navtree.css" rel="stylesheet" type="text/css"/>
-<script type="text/javascript" src="resize.js"></script>
-<script type="text/javascript" src="navtreedata.js"></script>
-<script type="text/javascript" src="navtree.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
@@ -25,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">TinyMDNS<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">TinyMDNS
    </div>
    <div id="projectbrief">Header-only C++ mDNS Responder and Resolver Library for Arduino</div>
   </td>
@@ -52,22 +48,6 @@ $(function() {
 </script>
 <div id="main-nav"></div>
 </div><!-- top -->
-<div id="side-nav" class="ui-resizable side-nav-resizable">
-  <div id="nav-tree">
-    <div id="nav-tree-contents">
-      <div id="nav-sync" class="sync"></div>
-    </div>
-  </div>
-  <div id="splitbar" style="-moz-user-select:none;" 
-       class="ui-resizable-handle">
-  </div>
-</div>
-<script type="text/javascript">
-/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
-$(document).ready(function(){initNavTree('functions_func.html',''); initResizable(); });
-/* @license-end */
-</script>
-<div id="doc-content">
 <!-- window showing the filter options -->
 <div id="MSearchSelectWindow"
      onmouseover="return searchBox.OnSearchSelectShow()"
@@ -90,8 +70,10 @@ $(document).ready(function(){initNavTree('functions_func.html',''); initResizabl
 </div>
 
 <div class="contents">
-<div class="textblock">Here is a list of all documented functions with links to the class documentation for each member:</div><ul>
+<div class="textblock">Here is a list of all functions with links to the classes they belong to:</div><ul>
+<li>addService()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#aad8788283cf7b17936a77b5f840db51f">tinymdns::TinyMDNS</a></li>
 <li>addServiceSubtype()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#ad26870a5b0924535939648d1054a3f68">tinymdns::TinyMDNS</a></li>
+<li>addServiceTxt()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a35e767e87b06e195297307862ac542fe">tinymdns::TinyMDNS</a></li>
 <li>begin()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8">tinymdns::TinyMDNS</a></li>
 <li>end()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a372e67a5ac91d6a166e4fcaa48b9f9de">tinymdns::TinyMDNS</a></li>
 <li>hostname()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a0da0c0cbcc79214ceb83ab4dc7efa867">tinymdns::TinyMDNS</a></li>
@@ -101,23 +83,24 @@ $(document).ready(function(){initNavTree('functions_func.html',''); initResizabl
 <li>numTxt()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a77a03a4c737cd8e0f2916afe882d8913">tinymdns::TinyMDNS</a></li>
 <li>pollQueryService()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a8e0093864ab6105062fac634b679a5f0">tinymdns::TinyMDNS</a></li>
 <li>port()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a5fb7f6fe679483fe32d3e90ff480e3ce">tinymdns::TinyMDNS</a></li>
+<li>queryHost()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a198e5909e89c483640f3ee175d1fda5f">tinymdns::TinyMDNS</a></li>
+<li>queryService()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">tinymdns::TinyMDNS</a></li>
 <li>removeService()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#ae3fd0807d4501b086685731e11635529">tinymdns::TinyMDNS</a></li>
 <li>setHostname()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#ada2aed4f2886c319911748bbebf11de7">tinymdns::TinyMDNS</a></li>
 <li>setInstanceName()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a7d3e4db3ba3dbf899a1d5aad6862a0c9">tinymdns::TinyMDNS</a></li>
 <li>setIP()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a5142c754f77bca9f13118879807562c3">tinymdns::TinyMDNS</a></li>
 <li>startQueryService()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a1048fa952fc0ac1bf8315f337cf35afd">tinymdns::TinyMDNS</a></li>
 <li>stopQueryService()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a19a7a8a663df2caebed82b204e5d6605">tinymdns::TinyMDNS</a></li>
-<li>TinyMDNS()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a27d0927e5ee767e684e070eae9e4f9af">tinymdns::TinyMDNS</a></li>
+<li>TinyMDNS()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a68fe9a5257f5a8e6fbac83a9ff9216a7">tinymdns::TinyMDNS</a></li>
+<li>txt()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#afa1b1aad947b4097f0792d1d81d89621">tinymdns::TinyMDNS</a></li>
 <li>txtKey()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a310ee16bea9c42378f1b8ad9bc86f1a9">tinymdns::TinyMDNS</a></li>
 <li>txtValue()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a0ad537bd3f5185599d47abf6e7e03d6a">tinymdns::TinyMDNS</a></li>
+<li>update()&#160;:&#160;<a class="el" href="classtinymdns_1_1TinyMDNS.html#a76684beda06bfaafb3e5cd09f623a236">tinymdns::TinyMDNS</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
 <!-- start footer part -->
-<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
-  <ul>
-    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
-  </ul>
-</div>
+<hr class="footer"/><address class="footer"><small>
+Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+</small></address>
 </body>
 </html>

@@ -9,10 +9,6 @@
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
-<link href="navtree.css" rel="stylesheet" type="text/css"/>
-<script type="text/javascript" src="resize.js"></script>
-<script type="text/javascript" src="navtreedata.js"></script>
-<script type="text/javascript" src="navtree.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
@@ -25,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">TinyMDNS<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">TinyMDNS
    </div>
    <div id="projectbrief">Header-only C++ mDNS Responder and Resolver Library for Arduino</div>
   </td>
@@ -51,23 +47,6 @@ $(function() {
 /* @license-end */
 </script>
 <div id="main-nav"></div>
-</div><!-- top -->
-<div id="side-nav" class="ui-resizable side-nav-resizable">
-  <div id="nav-tree">
-    <div id="nav-tree-contents">
-      <div id="nav-sync" class="sync"></div>
-    </div>
-  </div>
-  <div id="splitbar" style="-moz-user-select:none;" 
-       class="ui-resizable-handle">
-  </div>
-</div>
-<script type="text/javascript">
-/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
-$(document).ready(function(){initNavTree('classtinymdns_1_1TinyMDNS.html',''); initResizable(); });
-/* @license-end */
-</script>
-<div id="doc-content">
 <!-- window showing the filter options -->
 <div id="MSearchSelectWindow"
      onmouseover="return searchBox.OnSearchSelectShow()"
@@ -89,6 +68,11 @@ $(document).ready(function(){initNavTree('classtinymdns_1_1TinyMDNS.html',''); i
 </div>
 </div>
 
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><a class="el" href="namespacetinymdns.html">tinymdns</a></li><li class="navelem"><a class="el" href="classtinymdns_1_1TinyMDNS.html">TinyMDNS</a></li>  </ul>
+</div>
+</div><!-- top -->
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
@@ -191,13 +175,11 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>mDNS service responder and resolver for Arduino networks. </p>
 <p>Provides both server (responding to queries) and client (querying services) functionality. Requires explicit UDP injection via constructor and the IP address via constructor or <a class="el" href="classtinymdns_1_1TinyMDNS.html#a5142c754f77bca9f13118879807562c3" title="Define or change the IP address which is announced.">setIP()</a>.</p>
-<dl class="note"><dt><b><a class="el" href="note.html#_note000001">Note:</a></b></dt><dd><p class="startdd">Thread-safety: Not thread-safe. Call all methods from the same thread/context. </p>
-<p class="enddd">Memory: Uses stack-allocated buffers for DNS packets (configurable via TINY_MDNS_MAX_PACKET). </p>
-</dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#_a25">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section note"><dt>Note</dt><dd>Thread-safety: Not thread-safe. Call all methods from the same thread/context. </dd>
+<dd>
+Memory: Uses stack-allocated buffers for DNS packets (configurable via TINY_MDNS_MAX_PACKET). </dd></dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#_a40">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00060">60</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a68fe9a5257f5a8e6fbac83a9ff9216a7" name="a68fe9a5257f5a8e6fbac83a9ff9216a7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a68fe9a5257f5a8e6fbac83a9ff9216a7">&#9670;&#160;</a></span>TinyMDNS() <span class="overload">[1/2]</span></h2>
@@ -232,8 +214,6 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00106">106</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -277,10 +257,8 @@ Public Member Functions</h2></td></tr>
 <div class="line">  mdns.setIP(WiFi.localIP());</div>
 <div class="line">  mdns.begin(<span class="stringliteral">&quot;esp32&quot;</span>);</div>
 <div class="line">}</div>
-<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html">tinymdns::TinyMDNS</a></div><div class="ttdoc">mDNS service responder and resolver for Arduino networks.</div><div class="ttdef"><b>Definition</b> <a href="TinyMDNS_8h_source.html#l00060">TinyMDNS.h:60</a></div></div>
+<div class="ttc" id="aclasstinymdns_1_1TinyMDNS_html"><div class="ttname"><a href="classtinymdns_1_1TinyMDNS.html">tinymdns::TinyMDNS</a></div><div class="ttdoc">mDNS service responder and resolver for Arduino networks.</div><div class="ttdef"><b>Definition</b> TinyMDNS.h:60</div></div>
 </div><!-- fragment --> 
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00131">131</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
-
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
@@ -330,8 +308,6 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00329">329</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
-
 </div>
 </div>
 <a id="aad8788283cf7b17936a77b5f840db51f" name="aad8788283cf7b17936a77b5f840db51f"></a>
@@ -373,8 +349,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00298">298</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a22">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+</dl>
 
 </div>
 </div>
@@ -431,18 +407,16 @@ Public Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>true if the subtype is registered, also if it existed already. </dd></dl>
 <dl class="retval"><dt>Return values</dt><dd>
   <table class="retval">
-    <tr><td class="paramname">false</td><td>service not found: call addService() first </td></tr>
+    <tr><td class="paramname">false</td><td>service not found: call <a class="el" href="classtinymdns_1_1TinyMDNS.html#aad8788283cf7b17936a77b5f840db51f">addService()</a> first </td></tr>
     <tr><td class="paramname">false</td><td>subtype is NULL, empty, contains a dot or is too long</td></tr>
   </table>
   </dd>
 </dl>
 <div class="fragment"><div class="line">mdns.addService(<span class="stringliteral">&quot;ipp&quot;</span>, <span class="stringliteral">&quot;tcp&quot;</span>, 631);</div>
 <div class="line">mdns.addServiceSubtype(<span class="stringliteral">&quot;ipp&quot;</span>, <span class="stringliteral">&quot;tcp&quot;</span>, <span class="stringliteral">&quot;universal&quot;</span>);  <span class="comment">// needed for AirPrint</span></div>
-</div><!-- fragment --><dl class="section see"><dt>See also</dt><dd>addService(), <a class="el" href="classtinymdns_1_1TinyMDNS.html#ae3fd0807d4501b086685731e11635529" title="Remove a previously registered service.">removeService()</a> </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a15">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+</div><!-- fragment --><dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#aad8788283cf7b17936a77b5f840db51f">addService()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#ae3fd0807d4501b086685731e11635529" title="Remove a previously registered service.">removeService()</a> </dd></dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a25">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00415">415</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -491,8 +465,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00375">375</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a24">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+</dl>
 
 </div>
 </div>
@@ -548,16 +522,12 @@ Public Member Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="note"><dt><b><a class="el" href="note.html#_note000003">Note:</a></b></dt><dd><p class="startdd">Must be called before update() or any service-related methods. </p>
-<p class="enddd">The hostname is converted to lowercase and ".local" suffix is stripped if present.</p>
-</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#a372e67a5ac91d6a166e4fcaa48b9f9de" title="Stop the mDNS responder.">end()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#ada2aed4f2886c319911748bbebf11de7" title="Set a new hostname for this device.">setHostname()</a>, update() </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a8">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section note"><dt>Note</dt><dd>Must be called before <a class="el" href="classtinymdns_1_1TinyMDNS.html#a76684beda06bfaafb3e5cd09f623a236">update()</a> or any service-related methods. </dd>
+<dd>
+The hostname is converted to lowercase and ".local" suffix is stripped if present.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#a372e67a5ac91d6a166e4fcaa48b9f9de" title="Stop the mDNS responder.">end()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#ada2aed4f2886c319911748bbebf11de7" title="Set a new hostname for this device.">setHostname()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a76684beda06bfaafb3e5cd09f623a236">update()</a> </dd></dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a16">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00172">172</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
-
-<p class="reference">References <a class="el" href="TinyMDNS_8h_source.html#l00202">end()</a>, and <a class="el" href="TinyMDNS_8h_source.html#l00623">hostname()</a>.</p>
 
 </div>
 </div>
@@ -586,16 +556,12 @@ Public Member Functions</h2></td></tr>
 
 <p>Stop the mDNS responder. </p>
 <p>Stops listening for multicast DNS queries and clears all scheduled announcements. The responder can be restarted by calling <a class="el" href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8" title="Start the mDNS responder with the given hostname.">begin()</a> again.</p>
-<dl class="note"><dt><b><a class="el" href="note.html#_note000004">Note:</a></b></dt><dd><p class="startdd">Safe to call even if <a class="el" href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8" title="Start the mDNS responder with the given hostname.">begin()</a> was not called or failed. </p>
-<p class="enddd">Does not clear registered services; they persist for the next <a class="el" href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8" title="Start the mDNS responder with the given hostname.">begin()</a> call.</p>
-</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Safe to call even if <a class="el" href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8" title="Start the mDNS responder with the given hostname.">begin()</a> was not called or failed. </dd>
+<dd>
+Does not clear registered services; they persist for the next <a class="el" href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8" title="Start the mDNS responder with the given hostname.">begin()</a> call.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8" title="Start the mDNS responder with the given hostname.">begin()</a> </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a10">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a18">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00202">202</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="TinyMDNS_8h_source.html#l00172">begin()</a>.</p>
 
 </div>
 </div>
@@ -626,20 +592,14 @@ Public Member Functions</h2></td></tr>
 <p>Get the hostname of a query result. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to queryService()-1). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to <a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>-1). </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Hostname without ".local" suffix. Returns empty string if index is invalid.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd>queryService(), <a class="el" href="classtinymdns_1_1TinyMDNS.html#ae6404f4833422891449e1c9681b7fb63" title="Get the instance name of a query result.">instanceName()</a> </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a9">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#ae6404f4833422891449e1c9681b7fb63" title="Get the instance name of a query result.">instanceName()</a> </dd></dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a17">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00623">623</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
-
-<p class="reference">References <a class="el" href="TinyMDNS_8h_source.html#l00623">hostname()</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="TinyMDNS_8h_source.html#l00172">begin()</a>, <a class="el" href="TinyMDNS_8h_source.html#l00623">hostname()</a>, and <a class="el" href="TinyMDNS_8h_source.html#l00238">setHostname()</a>.</p>
 
 </div>
 </div>
@@ -670,16 +630,14 @@ Public Member Functions</h2></td></tr>
 <p>Get the instance name of a query result. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to queryService()-1). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to <a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>-1). </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Instance name. Returns empty string if index is invalid.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd>queryService(), <a class="el" href="classtinymdns_1_1TinyMDNS.html#a0da0c0cbcc79214ceb83ab4dc7efa867" title="Get the hostname of a query result.">hostname()</a> </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a20">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a0da0c0cbcc79214ceb83ab4dc7efa867" title="Get the hostname of a query result.">hostname()</a> </dd></dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a32">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00633">633</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -710,16 +668,14 @@ Public Member Functions</h2></td></tr>
 <p>Get the IPv4 address of a query result. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to queryService()-1). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to <a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>-1). </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>IPv4 address. Returns 0.0.0.0 if index is invalid or address not found.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd>queryService(), <a class="el" href="classtinymdns_1_1TinyMDNS.html#a0da0c0cbcc79214ceb83ab4dc7efa867" title="Get the hostname of a query result.">hostname()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a5fb7f6fe679483fe32d3e90ff480e3ce" title="Get the port number of a query result.">port()</a> </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a21">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a0da0c0cbcc79214ceb83ab4dc7efa867" title="Get the hostname of a query result.">hostname()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a5fb7f6fe679483fe32d3e90ff480e3ce" title="Get the port number of a query result.">port()</a> </dd></dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a33">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00643">643</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -749,10 +705,8 @@ Public Member Functions</h2></td></tr>
 <p>Check if the responder is currently active. </p>
 <dl class="section return"><dt>Returns</dt><dd>true if <a class="el" href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8" title="Start the mDNS responder with the given hostname.">begin()</a> was called successfully and <a class="el" href="classtinymdns_1_1TinyMDNS.html#a372e67a5ac91d6a166e4fcaa48b9f9de" title="Stop the mDNS responder.">end()</a> has not been called, false otherwise.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8" title="Start the mDNS responder with the given hostname.">begin()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a372e67a5ac91d6a166e4fcaa48b9f9de" title="Stop the mDNS responder.">end()</a> </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a11">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a19">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00219">219</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -783,16 +737,14 @@ Public Member Functions</h2></td></tr>
 <p>Get the number of TXT records for a query result. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to queryService()-1). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to <a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>-1). </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Number of TXT records (0 or more). Returns 0 if index is invalid.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd>queryService(), <a class="el" href="classtinymdns_1_1TinyMDNS.html#a310ee16bea9c42378f1b8ad9bc86f1a9" title="Get the key of a TXT record from a query result.">txtKey()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a0ad537bd3f5185599d47abf6e7e03d6a" title="Get the value of a TXT record from a query result.">txtValue()</a>, txt() </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a22">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a310ee16bea9c42378f1b8ad9bc86f1a9" title="Get the key of a TXT record from a query result.">txtKey()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a0ad537bd3f5185599d47abf6e7e03d6a" title="Get the value of a TXT record from a query result.">txtValue()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#afa1b1aad947b4097f0792d1d81d89621">txt()</a> </dd></dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a34">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00663">663</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -829,12 +781,8 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Number of instances found so far. </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a19">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a31">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00576">576</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
-
-<p class="reference">References <a class="el" href="TinyMDNS_8h_source.html#l00080">tinymdns::TinyMDNS::QueryResult::hostname</a>, <a class="el" href="TinyMDNS_8h_source.html#l00079">tinymdns::TinyMDNS::QueryResult::instance</a>, <a class="el" href="TinyMDNS_8h_source.html#l00081">tinymdns::TinyMDNS::QueryResult::ip</a>, <a class="el" href="TinyMDNS_8h_source.html#l00082">tinymdns::TinyMDNS::QueryResult::port</a>, and <a class="el" href="TinyMDNS_8h_source.html#l00083">tinymdns::TinyMDNS::QueryResult::txt</a>.</p>
 
 </div>
 </div>
@@ -865,16 +813,14 @@ Public Member Functions</h2></td></tr>
 <p>Get the port number of a query result. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to queryService()-1). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to <a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>-1). </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Port number (1-65535). Returns 0 if index is invalid or port not found.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd>queryService(), <a class="el" href="classtinymdns_1_1TinyMDNS.html#adcea8149ffbe97c3e0c6512d6beb345e" title="Get the IPv4 address of a query result.">IP()</a> </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a14">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#adcea8149ffbe97c3e0c6512d6beb345e" title="Get the IPv4 address of a query result.">IP()</a> </dd></dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a23">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00653">653</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -911,8 +857,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00737">737</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a38">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+</dl>
 
 </div>
 </div>
@@ -955,8 +901,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00536">536</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a28">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+</dl>
 
 </div>
 </div>
@@ -1009,12 +955,10 @@ Public Member Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="note"><dt><b><a class="el" href="note.html#_note000010">Note:</a></b></dt><dd>If running, an announcement is scheduled. The removal will be published with a TTL of 0 to signal to other devices to discard the service.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd>addService() </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a16">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section note"><dt>Note</dt><dd>If running, an announcement is scheduled. The removal will be published with a TTL of 0 to signal to other devices to discard the service.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#aad8788283cf7b17936a77b5f840db51f">addService()</a> </dd></dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a26">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00442">442</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -1057,16 +1001,12 @@ Public Member Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="note"><dt><b><a class="el" href="note.html#_note000005">Note:</a></b></dt><dd><p class="startdd">If running, an announcement is scheduled. Changes take effect within 1-3 seconds. </p>
-<p class="enddd">The ".local" suffix is automatically stripped if present.</p>
-</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>If running, an announcement is scheduled. Changes take effect within 1-3 seconds. </dd>
+<dd>
+The ".local" suffix is automatically stripped if present.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#a7d3e4db3ba3dbf899a1d5aad6862a0c9" title="Set a custom instance name for the device.">setInstanceName()</a> </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a12">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a20">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00238">238</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
-
-<p class="reference">References <a class="el" href="TinyMDNS_8h_source.html#l00623">hostname()</a>.</p>
 
 </div>
 </div>
@@ -1109,12 +1049,10 @@ Public Member Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="note"><dt><b><a class="el" href="note.html#_note000006">Note:</a></b></dt><dd>If running, an announcement is scheduled. Changes take effect within 1-3 seconds.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>If running, an announcement is scheduled. Changes take effect within 1-3 seconds.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#ada2aed4f2886c319911748bbebf11de7" title="Set a new hostname for this device.">setHostname()</a> </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a13">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a21">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00263">263</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -1151,10 +1089,8 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>false if ip is 0.0.0.0: the current address is not changed. </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a7">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a15">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00142">142</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -1193,7 +1129,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Sends a query for the instances of a service without waiting for the answers. </p>
-<p>The non-blocking form of queryService(): call <a class="el" href="classtinymdns_1_1TinyMDNS.html#a8e0093864ab6105062fac634b679a5f0" title="Collects the answers to startQueryService() that have arrived.">pollQueryService()</a> from the loop to collect the answers as they arrive. Calling it again sends the query again and keeps the answers collected so far (a repeated query on a lossy network).</p>
+<p>The non-blocking form of <a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>: call <a class="el" href="classtinymdns_1_1TinyMDNS.html#a8e0093864ab6105062fac634b679a5f0" title="Collects the answers to startQueryService() that have arrived.">pollQueryService()</a> from the loop to collect the answers as they arrive. Calling it again sends the query again and keeps the answers collected so far (a repeated query on a lossy network).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">service</td><td>Service name without underscore (e.g., "http"). </td></tr>
@@ -1202,11 +1138,9 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if the query was sent.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#a8e0093864ab6105062fac634b679a5f0" title="Collects the answers to startQueryService() that have arrived.">pollQueryService()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a19a7a8a663df2caebed82b204e5d6605" title="Ends the query of startQueryService(): the next one starts with no answers.">stopQueryService()</a>, queryService() </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a18">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#a8e0093864ab6105062fac634b679a5f0" title="Collects the answers to startQueryService() that have arrived.">pollQueryService()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a19a7a8a663df2caebed82b204e5d6605" title="Ends the query of startQueryService(): the next one starts with no answers.">stopQueryService()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a> </dd></dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a30">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00556">556</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -1234,10 +1168,8 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Ends the query of <a class="el" href="classtinymdns_1_1TinyMDNS.html#a1048fa952fc0ac1bf8315f337cf35afd" title="Sends a query for the instances of a service without waiting for the answers.">startQueryService()</a>: the next one starts with no answers. </p>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a17">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a29">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00610">610</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -1274,8 +1206,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00705">705</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a35">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+</dl>
 
 </div>
 </div>
@@ -1316,17 +1248,15 @@ Public Member Functions</h2></td></tr>
 <p>Get the key of a TXT record from a query result. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to queryService()-1). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to <a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>-1). </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">i</td><td>TXT record index (0 to numTxt(idx)-1). </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>TXT record key. Returns empty string if indices are invalid.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd>queryService(), <a class="el" href="classtinymdns_1_1TinyMDNS.html#a77a03a4c737cd8e0f2916afe882d8913" title="Get the number of TXT records for a query result.">numTxt()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a0ad537bd3f5185599d47abf6e7e03d6a" title="Get the value of a TXT record from a query result.">txtValue()</a>, txt() </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a23">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a77a03a4c737cd8e0f2916afe882d8913" title="Get the number of TXT records for a query result.">numTxt()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a0ad537bd3f5185599d47abf6e7e03d6a" title="Get the value of a TXT record from a query result.">txtValue()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#afa1b1aad947b4097f0792d1d81d89621">txt()</a> </dd></dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a36">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00674">674</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -1367,17 +1297,15 @@ Public Member Functions</h2></td></tr>
 <p>Get the value of a TXT record from a query result. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to queryService()-1). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">idx</td><td>Result index (0 to <a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>-1). </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">i</td><td>TXT record index (0 to numTxt(idx)-1). </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>TXT record value. Returns empty string if indices are invalid.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd>queryService(), <a class="el" href="classtinymdns_1_1TinyMDNS.html#a77a03a4c737cd8e0f2916afe882d8913" title="Get the number of TXT records for a query result.">numTxt()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a310ee16bea9c42378f1b8ad9bc86f1a9" title="Get the key of a TXT record from a query result.">txtKey()</a>, txt() </dd></dl>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a24">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#aed78f21da301b8e0cfcf9c6e62226b86">queryService()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a77a03a4c737cd8e0f2916afe882d8913" title="Get the number of TXT records for a query result.">numTxt()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#a310ee16bea9c42378f1b8ad9bc86f1a9" title="Get the key of a TXT record from a query result.">txtKey()</a>, <a class="el" href="classtinymdns_1_1TinyMDNS.html#afa1b1aad947b4097f0792d1d81d89621">txt()</a> </dd></dl>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a37">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00687">687</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
 
 </div>
 </div>
@@ -1403,22 +1331,18 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="TinyMDNS_8h_source.html#l00483">483</a> of file <a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a>.</p>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a27">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
+</dl>
 
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following file:<ul>
-<li><a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a></li>
+<li>src/<a class="el" href="TinyMDNS_8h_source.html">TinyMDNS.h</a></li>
 </ul>
 </div><!-- contents -->
-</div><!-- doc-content -->
 <!-- start footer part -->
-<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
-  <ul>
-    <li class="navelem"><b>tinymdns</b></li><li class="navelem"><a class="el" href="classtinymdns_1_1TinyMDNS.html">TinyMDNS</a></li>
-    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
-  </ul>
-</div>
+<hr class="footer"/><address class="footer"><small>
+Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+</small></address>
 </body>
 </html>

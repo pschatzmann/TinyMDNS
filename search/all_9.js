@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['notes_0',['Notes',['../note.html',1,'']]],
-  ['numtxt_1',['numTxt',['../classtinymdns_1_1TinyMDNS.html#a77a03a4c737cd8e0f2916afe882d8913',1,'tinymdns::TinyMDNS']]]
+  ['mdns_20library_0',['Why another mDNS library?',['../index.html#autotoc_md1',1,'']]],
+  ['mdns_5fport_1',['MDNS_PORT',['../namespacetinymdns.html#af7801f5bcd554d08ba5a88215a55772e',1,'tinymdns']]]
 ];

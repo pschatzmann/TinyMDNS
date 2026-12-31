@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['txt_0',['txt',['../structtinymdns_1_1TinyMDNS_1_1QueryResult.html#a6bc56b77e0d4aec0b20d85cb4ceedc17',1,'tinymdns::TinyMDNS::QueryResult']]]
+  ['mdns_5fport_0',['MDNS_PORT',['../namespacetinymdns.html#af7801f5bcd554d08ba5a88215a55772e',1,'tinymdns']]]
 ];

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['why_20another_20mdns_20library_0',['Why another mDNS library?',['../md_README.html#autotoc_md1',1,'']]]
+  ['update_0',['update',['../classtinymdns_1_1TinyMDNS.html#a76684beda06bfaafb3e5cd09f623a236',1,'tinymdns::TinyMDNS']]]
 ];

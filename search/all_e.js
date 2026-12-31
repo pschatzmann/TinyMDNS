@@ -1,9 +1,8 @@
 var searchData=
 [
-  ['tinymdns_0',['tinymdns',['../classtinymdns_1_1TinyMDNS.html',1,'tinymdns::TinyMDNS'],['../classtinymdns_1_1TinyMDNS.html#a27d0927e5ee767e684e070eae9e4f9af',1,'tinymdns::TinyMDNS::TinyMDNS()'],['../md_README.html',1,'TinyMDNS']]],
-  ['tinymdns_2eh_1',['TinyMDNS.h',['../TinyMDNS_8h.html',1,'']]],
-  ['txt_2',['txt',['../structtinymdns_1_1TinyMDNS_1_1QueryResult.html#a6bc56b77e0d4aec0b20d85cb4ceedc17',1,'tinymdns::TinyMDNS::QueryResult']]],
-  ['txtentry_3',['TxtEntry',['../structtinymdns_1_1TinyMDNS_1_1TxtEntry.html',1,'tinymdns::TinyMDNS']]],
-  ['txtkey_4',['txtKey',['../classtinymdns_1_1TinyMDNS.html#a310ee16bea9c42378f1b8ad9bc86f1a9',1,'tinymdns::TinyMDNS']]],
-  ['txtvalue_5',['txtValue',['../classtinymdns_1_1TinyMDNS.html#a0ad537bd3f5185599d47abf6e7e03d6a',1,'tinymdns::TinyMDNS']]]
+  ['sethostname_0',['setHostname',['../classtinymdns_1_1TinyMDNS.html#ada2aed4f2886c319911748bbebf11de7',1,'tinymdns::TinyMDNS']]],
+  ['setinstancename_1',['setInstanceName',['../classtinymdns_1_1TinyMDNS.html#a7d3e4db3ba3dbf899a1d5aad6862a0c9',1,'tinymdns::TinyMDNS']]],
+  ['setip_2',['setIP',['../classtinymdns_1_1TinyMDNS.html#a5142c754f77bca9f13118879807562c3',1,'tinymdns::TinyMDNS']]],
+  ['startqueryservice_3',['startQueryService',['../classtinymdns_1_1TinyMDNS.html#a1048fa952fc0ac1bf8315f337cf35afd',1,'tinymdns::TinyMDNS']]],
+  ['stopqueryservice_4',['stopQueryService',['../classtinymdns_1_1TinyMDNS.html#a19a7a8a663df2caebed82b204e5d6605',1,'tinymdns::TinyMDNS']]]
 ];

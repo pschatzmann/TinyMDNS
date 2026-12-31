@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['hostname_0',['hostname',['../structtinymdns_1_1TinyMDNS_1_1QueryResult.html#a3649f63f4a85e0942704711601f590e4',1,'tinymdns::TinyMDNS::QueryResult']]]
+  ['cache_5fflush_0',['CACHE_FLUSH',['../namespacetinymdns.html#aa68f01c5fef4dcbd158fd871d70a86f1',1,'tinymdns']]],
+  ['class_5fin_1',['CLASS_IN',['../namespacetinymdns.html#ac639902f684a2f9dabe713e5b0c88b67',1,'tinymdns']]]
 ];

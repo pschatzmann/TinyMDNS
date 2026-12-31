@@ -5,14 +5,10 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>TinyMDNS: Main Page</title>
+<title>TinyMDNS: TinyMDNS</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
-<link href="navtree.css" rel="stylesheet" type="text/css"/>
-<script type="text/javascript" src="resize.js"></script>
-<script type="text/javascript" src="navtreedata.js"></script>
-<script type="text/javascript" src="navtree.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
@@ -25,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">TinyMDNS<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">TinyMDNS
    </div>
    <div id="projectbrief">Header-only C++ mDNS Responder and Resolver Library for Arduino</div>
   </td>
@@ -52,22 +48,6 @@ $(function() {
 </script>
 <div id="main-nav"></div>
 </div><!-- top -->
-<div id="side-nav" class="ui-resizable side-nav-resizable">
-  <div id="nav-tree">
-    <div id="nav-tree-contents">
-      <div id="nav-sync" class="sync"></div>
-    </div>
-  </div>
-  <div id="splitbar" style="-moz-user-select:none;" 
-       class="ui-resizable-handle">
-  </div>
-</div>
-<script type="text/javascript">
-/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
-$(document).ready(function(){initNavTree('index.html',''); initResizable(); });
-/* @license-end */
-</script>
-<div id="doc-content">
 <!-- window showing the filter options -->
 <div id="MSearchSelectWindow"
      onmouseover="return searchBox.OnSearchSelectShow()"
@@ -89,17 +69,45 @@ $(document).ready(function(){initNavTree('index.html',''); initResizable(); });
 </div>
 </div>
 
-<div class="header">
-  <div class="headertitle"><div class="title">TinyMDNS Documentation</div></div>
+<div><div class="header">
+  <div class="headertitle"><div class="title">TinyMDNS </div></div>
 </div><!--header-->
 <div class="contents">
+<div class="textblock"><p><a class="anchor" id="md_README"></a> Header-only mDNS / DNS-SD responder and resolver for Arduino.</p>
+<ul>
+<li><b>Portable</b>: Works with any Arduino UDP implementation (WiFiUDP, EthernetUDP, Arduino Emulator, ...).</li>
+<li><b>No magic</b>: Requires explicit UDP and IP injection—no WiFi auto-detection or global objects.</li>
+<li><b>Header-only</b>: Everything in <code><a class="el" href="TinyMDNS_8h.html" title="Header-only mDNS / DNS-SD responder and resolver for Arduino.">src/TinyMDNS.h</a></code>, no compilation required.</li>
+<li><b>CMake support</b>: Includes build system for the Arduino Emulator.</li>
+</ul>
+<h1><a class="anchor" id="autotoc_md1"></a>
+Why another mDNS library?</h1>
+<p>At first glance, another mDNS library for Arduino might seem unnecessary. The ESP32 platform already provides a built-in mDNS implementation, so why introduce an additional library?</p>
+<p>The answer is <b>platform independence</b>.</p>
+<p>The existing mDNS implementations are typically tied to a specific networking stack or hardware platform. For example, the ESP32 provides its own mDNS implementation, but this functionality is not necessarily available on other Arduino platforms.</p>
+<p>This library takes a different approach: instead of relying on platform-specific mDNS implementations, it provides a portable implementation that can run across different Arduino environments.</p>
+<h1><a class="anchor" id="autotoc_md2"></a>
+Documentation</h1>
+<ul>
+<li><a href="https://github.com/pschatzmann/TinyMDNS/wiki">Wiki</a><ul>
+<li><a href="https://github.com/pschatzmann/TinyMDNS/wiki/Server">Server</a>: announce your device and its services</li>
+<li><a href="https://github.com/pschatzmann/TinyMDNS/wiki/Client">Client</a>: find services and resolve host names</li>
+</ul>
+</li>
+<li><a href="https://pschatzmann.github.io/TinyMDNS/classtinymdns_1_1TinyMDNS.html">Class Documentation</a></li>
+<li><a href="examples/basic/basic.ino">Example</a></li>
+</ul>
+<h1><a class="anchor" id="autotoc_md3"></a>
+Installation in Arduino</h1>
+<p>You can download the library as zip and call Sketch -&gt; Include Library -&gt; Add .ZIP Library. Or you can git clone this project into the Arduino libraries folder, e.g. with</p>
+<div class="fragment"><div class="line">cd ~/Documents/Arduino/libraries</div>
+<div class="line">git clone https://github.com/pschatzmann/TinyMDNS.git</div>
+</div><!-- fragment --><p>I recommend to use git because you can easily update to the latest version just by executing the <code>git pull</code> command in the project folder. </p>
+</div></div><!-- PageDoc -->
 </div><!-- contents -->
-</div><!-- doc-content -->
 <!-- start footer part -->
-<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
-  <ul>
-    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
-  </ul>
-</div>
+<hr class="footer"/><address class="footer"><small>
+Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+</small></address>
 </body>
 </html>
