@@ -555,7 +555,7 @@ The hostname is converted to lowercase and ".local" suffix is stripped if presen
 </div><div class="memdoc">
 
 <p>Stop the mDNS responder. </p>
-<p>Stops listening for multicast DNS queries and clears all scheduled announcements. The responder can be restarted by calling <a class="el" href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8" title="Start the mDNS responder with the given hostname.">begin()</a> again.</p>
+<p>Stops listening for multicast DNS queries and clears all scheduled announcements. If running, a goodbye (records with TTL 0) is sent first, so that other devices discard the hostname and the services. The network must still be connected for this. The responder can be restarted by calling <a class="el" href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8" title="Start the mDNS responder with the given hostname.">begin()</a> again.</p>
 <dl class="section note"><dt>Note</dt><dd>Safe to call even if <a class="el" href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8" title="Start the mDNS responder with the given hostname.">begin()</a> was not called or failed. </dd>
 <dd>
 Does not clear registered services; they persist for the next <a class="el" href="classtinymdns_1_1TinyMDNS.html#a3a04506d3bdfdf8ed73c43e5dc2e7de8" title="Start the mDNS responder with the given hostname.">begin()</a> call.</dd></dl>
@@ -955,7 +955,7 @@ Does not clear registered services; they persist for the next <a class="el" href
   </table>
   </dd>
 </dl>
-<dl class="section note"><dt>Note</dt><dd>If running, an announcement is scheduled. The removal will be published with a TTL of 0 to signal to other devices to discard the service.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>If running, a goodbye is sent immediately: the records of the service with a TTL of 0, which tells other devices to discard it.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classtinymdns_1_1TinyMDNS.html#aad8788283cf7b17936a77b5f840db51f">addService()</a> </dd></dl>
 <dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_2home_2runner_2work_2TinyMDNS_2TinyMDNS_2src_2TinyMDNS_8h-example.html#a26">/home/runner/work/TinyMDNS/TinyMDNS/src/TinyMDNS.h</a>.</dd>
 </dl>
